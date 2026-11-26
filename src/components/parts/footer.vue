@@ -7,12 +7,12 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-12 border-b border-gray-800">
     
                 <div>
-                    <h3 class="text-2xl font-['Oswald'] font-bold uppercase tracking-wider mb-4">MyHome</h3>
+                    <h3 class="text-2xl font-['Oswald'] font-bold uppercase tracking-wider mb-4">MyHome Photosports</h3>
                     <p class="text-gray-400 text-sm leading-relaxed font-['Oswald']">
-                    Jasa fotografi sport terkemuka
+                    Professional Sports Photography &amp; Documentation
                     </p>
                     <div class="flex space-x-4 mt-4">
-                    <a href="#" class="text-gray-400 hover:text-white transition">
+                    <a href="https://www.instagram.com/myhome.photosports" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-white transition">
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
                     </a>
                     <a href="#" class="text-gray-400 hover:text-white transition">
@@ -32,33 +32,27 @@
                     <ul class="space-y-3 font-['Oswald']">
                     <li class="flex items-start gap-3">
                         <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-                        <span class="text-gray-400 text-sm">Jl. Contoh No. 123, Jakarta</span>
+                        <span class="text-gray-400 text-sm">Jl. Sahara Kertonegoro, Jenggawah, Jember, Jawa Timur 68171</span>
                     </li>
                     <li class="flex items-start gap-3">
                         <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-                        <span class="text-gray-400 text-sm">+62 812-3456-7890</span>
+                        <span class="text-gray-400 text-sm">+62 858-1556-4801</span>
                     </li>
                     <li class="flex items-start gap-3">
                         <svg class="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                        <span class="text-gray-400 text-sm">kyocode@email.com</span>
+                        <span class="text-gray-400 text-sm">myhomephotosports@gmail.com</span>
                     </li>
                     </ul>
                 </div>
     
                 <div>
-                    <h4 class="font-['Oswald'] font-bold uppercase tracking-wider text-sm mb-4">Jam Kerja</h4>
-                    <ul class="space-y-2 font-['Oswald']">
-                    <li class="flex justify-between text-sm">
-                        <span class="text-gray-400">Senin - Jumat</span>
-                        <span class="text-white">08:00 - 17:00</span>
+                    <h4 class="font-['Oswald'] font-bold uppercase tracking-wider text-sm mb-4">Website</h4>
+                    <ul class="space-y-3 font-['Oswald']">
+                    <li class="flex items-start gap-3">
+                        <span class="text-gray-400 text-sm">myhomephotosports.com</span>
                     </li>
-                    <li class="flex justify-between text-sm">
-                        <span class="text-gray-400">Sabtu</span>
-                        <span class="text-white">09:00 - 14:00</span>
-                    </li>
-                    <li class="flex justify-between text-sm">
-                        <span class="text-gray-400">Minggu</span>
-                        <span class="text-yellow-400">Tutup</span>
+                    <li class="flex items-start gap-3 text-gray-400 text-sm">
+                        https://satriandrastudio.com/
                     </li>
                     </ul>
                 </div>
@@ -66,7 +60,7 @@
     
                 <div class="flex flex-col md:flex-row justify-between items-center pt-8">
                 <p class="text-gray-500 text-sm font-['Oswald']">
-                    &copy; 2026 MyHome. All Rights Reserved.
+                    &copy; MyHome Photosports. All Rights Reserved.
                 </p>
                 <div class="flex space-x-6 text-sm font-['Oswald']">
                     <a href="#" class="text-gray-500 hover:text-white transition">Privacy Policy</a>

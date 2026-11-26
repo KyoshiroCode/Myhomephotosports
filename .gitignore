@@ -37,3 +37,8 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+image-generator/credentials.json
+image-generator/client_secret_*.json
+client_secret_*.json
+image-generator/client_secret_*.json
+image-generator/.env

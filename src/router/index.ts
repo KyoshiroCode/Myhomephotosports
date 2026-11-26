@@ -1,7 +1,9 @@
 import { createRouter, createWebHistory } from "vue-router";
 
-import picture from "@/page/picture.vue"
-import home from "@/page/home.vue"
+import picture from "@/page/picture.vue";
+import home from "@/page/home.vue";
+import services from "@/page/services.vue";
+import otherServices from "@/page/other-services.vue";
 
 const routes = [
     {
@@ -13,6 +15,16 @@ const routes = [
         path: '/picture',
         name: 'Picture',
         component: picture,
+    },
+    {
+        path: '/services',
+        name: 'Services',
+        component: services,
+    },
+    {
+        path: '/other-services',
+        name: 'OtherServices',
+        component: otherServices,
     }
 ]
 

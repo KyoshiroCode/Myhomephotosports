@@ -1,8 +1,8 @@
-```vue
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Category, GalleryItem } from '@/data/gallery'
+import { vReveal } from '@/directives/reveal'
 
 const router = useRouter()
 
@@ -10,33 +10,24 @@ const openGallery = (item: GalleryItem): void => {
   router.push({
     path: '/picture',
     query: {
-      category: item.category
-    }
+      category: item.category,
+    },
   })
 }
 
 const activeCategory = ref<Category>('all')
 
-const categories: { label: string; value: Category }[] = [
-  { label: 'All', value: 'all' },
-  { label: 'Liga 1', value: 'LIGA 1' },
-  { label: 'Liga 2', value: 'LIGA 2' },
-  { label: 'Liga 3', value: 'LIGA 3' },
-  { label: 'Liga 4', value: 'LIGA 4' },
-  { label: 'Event', value: 'event' },
-  { label: 'Portrait', value: 'portrait' },
-]
-
 const galleryItems: GalleryItem[] = [
   // LIGA 1
   {
     id: 1,
-    image: 'https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LIGA%201-20261118T072206Z-1-001/LIGA%201/MyHome_Persija%20(12%20of%2072).jpg?updatedAt=1794987125680',
     alt: 'Aksi pertandingan sepak bola',
     title: 'Liga 1',
     description: 'Dokumentasi pertandingan Liga 1 Indonesia',
     category: 'LIGA 1',
     delay: '0.1s',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/IMG_5318.PNG?updatedAt=1795089970271',
   },
 
   {
@@ -47,6 +38,7 @@ const galleryItems: GalleryItem[] = [
     description: 'Dokumentasi pertandingan Liga 2',
     category: 'LIGA 2',
     delay: '0.3s',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/IMG_5319.PNG?updatedAt=1795089964687',
   },
 
   // LIGA 3
@@ -58,6 +50,7 @@ const galleryItems: GalleryItem[] = [
     description: 'Dokumentasi kompetisi Liga 3',
     category: 'LIGA 3',
     delay: '0.5s',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/IMG_5316.PNG',
   },
 
   // LIGA 4
@@ -69,28 +62,56 @@ const galleryItems: GalleryItem[] = [
     description: 'Dokumentasi kompetisi Liga 4',
     category: 'LIGA 4',
     delay: '0.7s',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/IMG_5317.PNG?updatedAt=1795688884726',
   },
-  // EVENT
+
+  // KOMPETISI LOKAL
   {
     id: 5,
-    image: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Peserta event lari',
-    title: 'Event',
-    description: 'Dokumentasi event olahraga lari',
-    category: 'event',
+    image: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Kompetisi sepak bola lokal',
+    title: 'Kompetisi Lokal',
+    description: 'Dokumentasi turnamen dan kompetisi lokal',
+    category: 'Kompetisi Lokal',
     delay: '0.9s',
+    logo: '',
   },
 
+  // MINISOCCER
   {
     id: 6,
-    image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Portrait atlet pria',
-    title: 'Portrait',
-    description: 'Sport portrait photography',
-    category: 'portrait',
+    image: 'https://images.unsplash.com/photo-1553778263-73a83bab9b0c?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Pertandingan minisoccer',
+    title: 'Minisoccer',
+    description: 'Aksi cepat dan dinamis di lapangan minisoccer',
+    category: 'Minisoccer',
     delay: '1.1s',
+    logo: '',
   },
 
+  // FUTSAL
+  {
+    id: 7,
+    image: 'https://images.unsplash.com/photo-1592094653962-4d9a3b6e1b9a?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Pertandingan futsal',
+    title: 'Futsal',
+    description: 'Momen intens pertandingan futsal indoor',
+    category: 'Futsal',
+    delay: '1.3s',
+    logo: '',
+  },
+
+  // PADEL & TENIS
+  {
+    id: 8,
+    image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Pertandingan padel dan tenis',
+    title: 'Padel & Tenis',
+    description: 'Dokumentasi aksi di arena padel dan tenis',
+    category: 'Padel & Tenis',
+    delay: '1.5s',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/JPC.png?updatedAt=1795690239410',
+  },
 ]
 
 const filteredGallery = computed(() => {
@@ -102,111 +123,274 @@ const filteredGallery = computed(() => {
     (item) => item.category === activeCategory.value
   )
 })
-
-const filterGallery = (category: Category): void => {
-  activeCategory.value = category
-}
 </script>
 
 <template>
-  <section class="py-20 bg-white overflow-hidden" id="portofolio-section">
-    <div class="container mx-auto px-4">
+  <section
+    id="portofolio-section"
+      v-fade-section
+    class="relative overflow-hidden bg-black py-20 text-white md:py-28"
+  >
+    <!-- Subtle grid accent -->
+    <div
+      class="pointer-events-none absolute inset-0 opacity-[0.05]"
+      style="
+        background-image: linear-gradient(#fff 1px, transparent 1px),
+          linear-gradient(90deg, #fff 1px, transparent 1px);
+        background-size: 64px 64px;
+      "
+    ></div>
 
+    <div class="container relative mx-auto px-4 md:px-6">
       <!-- Header -->
-      <div class="text-center mb-12 animate-fadeIn">
-        <span class="text-sm font-['Oswald'] uppercase tracking-widest text-gray-500">
-          Our Work
+      <div v-reveal class="mb-12 text-center">
+        <span
+          class="font-['Oswald'] text-sm uppercase tracking-[0.35em] text-gray-400"
+        >
+          Our Works &amp; Experiences
         </span>
 
-        <h2 class="text-4xl md:text-5xl font-['Oswald'] font-bold uppercase tracking-wider text-black mt-2">
+        <h2
+          class="mt-3 font-['Oswald'] text-5xl font-extrabold uppercase italic tracking-tight md:text-6xl"
+        >
           Portfolio
         </h2>
 
-        <div class="w-20 h-1 bg-black mx-auto mt-4"></div>
+        <div class="mx-auto mt-5 flex items-center justify-center gap-2">
+          <span class="h-1 w-10 bg-white"></span>
+          <span class="h-1 w-10 bg-gray-600"></span>
+        </div>
 
-        <p class="text-gray-600 max-w-2xl mx-auto mt-4 font-['Oswald']">
-          Beberapa hasil dokumentasi olahraga yang telah kami kerjakan
+        <p class="mx-auto mt-5 max-w-2xl font-['Oswald'] text-gray-400">
+          Perjalanan dan pengalaman kami dalam mendokumentasikan berbagai
+          kompetisi, pertandingan, dan event olahraga.
+        </p>
+
+        <p
+          class="mx-auto mt-2 max-w-2xl font-['Oswald'] text-xs uppercase tracking-[0.2em] text-gray-500"
+        >
+          Capturing action, emotion, and atmosphere from the Indonesian Super
+          League
         </p>
       </div>
 
-      <div class="flex flex-wrap justify-center gap-3 mb-10">
-        <button
-          v-for="category in categories"
-          :key="category.value"
-          @click="filterGallery(category.value)"
-          :class="[
-            'filter-btn px-6 py-2 rounded-full font-[Oswald] uppercase text-sm transition duration-300',
-            activeCategory === category.value
-              ? 'bg-black text-white'
-              : 'bg-gray-200 text-black hover:bg-gray-300'
-          ]"
-        >
-          {{ category.label }}
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
+      <!-- Grid -->
+      <TransitionGroup
+        name="gallery"
+        tag="div"
+        class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
+      >
         <div
-          v-for="item in filteredGallery"
+          v-for="(item, index) in filteredGallery"
           :key="item.id"
+          v-reveal
+          class="gallery-item group relative cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-neutral-900"
+          :style="{ '--reveal-delay': `${index * 100}ms` }"
           @click="openGallery(item)"
-          class="gallery-item group relative overflow-hidden rounded-2xl bg-gray-100 animate-slideUp cursor-pointer"
-          :style="{ animationDelay: item.delay }"
         >
           <img
             :src="item.image"
             :alt="item.alt"
-            class="w-full h-64 object-cover group-hover:scale-110 transition duration-500"
+            loading="lazy"
+            class="gallery-image h-72 w-full object-cover"
           />
 
-          <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center">
-            <div class="text-center text-white">
-              <p class="font-['Oswald'] text-xl font-bold uppercase">
-                {{ item.title }}
-              </p>
+          <!-- Index number -->
+          <span
+            class="pointer-events-none absolute right-4 top-3 font-['Oswald'] text-5xl font-extrabold text-white/30 transition-colors duration-500 group-hover:text-white/60"
+          >
+            {{ String(index + 1).padStart(2, '0') }}
+          </span>
 
-              <p class="text-sm text-gray-300">
-                {{ item.description }}
-              </p>
+          <!-- Overlay -->
+          <div
+            class="gallery-overlay absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black via-black/50 to-transparent p-6"
+          >
+            <!-- Logo badge (warna asli) -->
+            <!-- Logo chip: pojok kiri atas -->
+            <div
+              v-if="item.logo"
+              class="absolute left-4 top-4 z-10 flex h-12 items-center rounded-xl border px-3 backdrop-blur-md"
+              :class="
+                item.logoTone === 'light'
+                  ? 'border-black/10 bg-white/90'
+                  : 'border-white/15 bg-black/40'
+              "
+            >
+              <img
+                :src="item.logo"
+                :alt="`${item.title} logo`"
+                loading="lazy"
+                class="gallery-logo h-10 w-auto object-contain"
+              />
             </div>
+
+            <p
+              class="font-['Oswald'] text-2xl font-bold uppercase italic tracking-wide"
+            >
+              {{ item.title }}
+            </p>
+
+            <p class="mt-1 text-sm text-gray-300">
+              {{ item.description }}
+            </p>
+
+            <span
+              class="gallery-link mt-4 inline-flex items-center gap-2 font-['Oswald'] text-xs uppercase tracking-[0.2em] text-white"
+            >
+              View Gallery
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 12h14m-7-7 7 7-7 7"
+                />
+              </svg>
+            </span>
           </div>
         </div>
-
-      </div>
+      </TransitionGroup>
     </div>
   </section>
 </template>
 
 <style scoped>
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Gallery card */
+.gallery-item {
+  isolation: isolate;
+}
+
+/* Gabungan reveal + kartu: jaga animasi fade in & delay tetap jalan */
+.gallery-item.reveal {
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s ease,
+    border-color 0.5s ease;
+  transition-delay: var(--reveal-delay, 0s), var(--reveal-delay, 0s), 0s, 0s;
+}
+
+.gallery-item.reveal.is-visible:hover {
+  transform: translateY(-8px);
+  border-color: rgb(255 255 255 / 30%);
+  box-shadow: 0 20px 40px rgb(0 0 0 / 40%);
+  transition-delay: 0s;
+}
+
+/* Image: warna asli, zoom pelan saat hover */
+.gallery-image {
+  transform: scale(1.08);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gallery-item:hover .gallery-image {
+  transform: scale(1);
+}
+
+/* Logo: sedikit membesar saat hover */
+.gallery-logo {
+  transition: transform 0.6s ease;
+}
+
+.gallery-item:hover .gallery-logo {
+  transform: scale(1.05);
+}
+
+/* Overlay: gradien selalu terlihat, sedikit menguat saat hover */
+.gallery-overlay {
+  opacity: 0.9;
+  transition: opacity 0.5s ease;
+}
+
+.gallery-item:hover .gallery-overlay {
+  opacity: 1;
+}
+
+/* View Gallery link muncul saat hover */
+.gallery-link {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.4s ease 0.1s,
+    transform 0.4s ease 0.1s;
+}
+
+.gallery-item:hover .gallery-link {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Filter transition */
+.gallery-enter-active,
+.gallery-leave-active {
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+
+.gallery-enter-from {
+  opacity: 0;
+  transform: translateY(25px) scale(0.96);
+}
+
+.gallery-leave-to {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.gallery-leave-active {
+  position: absolute;
+}
+
+/* Smooth grid rearrangement */
+.gallery-move {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .gallery-item,
+  .gallery-image,
+  .gallery-logo,
+  .gallery-overlay,
+  .gallery-link,
+  .gallery-enter-active,
+  .gallery-leave-active,
+  .gallery-move {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
   }
-  to {
+
+  .reveal {
     opacity: 1;
   }
-}
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
+  .gallery-overlay,
+  .gallery-link {
     opacity: 1;
-    transform: translateY(0);
   }
-}
-
-.animate-fadeIn {
-  opacity: 0;
-  animation: fadeIn 0.8s ease-out forwards;
-}
-
-.animate-slideUp {
-  opacity: 0;
-  animation: slideUp 0.6s ease-out forwards;
 }
 </style>
-```

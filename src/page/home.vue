@@ -3,8 +3,9 @@
 import Hero from "@/components/section/Hero.vue";
 import Navbar from "@/components/parts/navbar.vue";
 import About from "@/components/section/About.vue";
-import portofolio from "@/components/section/Portofolio.vue";
 import Service from "@/components/section/Service.vue";
+import portofolio from "@/components/section/Portofolio.vue";
+import OurConnection from "@/components/section/OurConnection.vue";
 import Footer from "@/components/parts/footer.vue";
 import  Contact from "@/components/section/Contact.vue";
 import Label from "@/components/parts/label..vue";
@@ -12,11 +13,11 @@ import Label from "@/components/parts/label..vue";
 
 <template>
   <Navbar/>
-  <Label/>
   <Hero/>
+  <OurConnection/>
   <About/>
-  <portofolio/>
   <Service/>
+  <portofolio/>
   <Contact/>
   <Footer/>
 </template>
