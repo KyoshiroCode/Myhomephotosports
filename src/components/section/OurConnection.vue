@@ -36,6 +36,19 @@ const connections: Connection[] = [
   { id: 10, name: 'Sony', category: 'Camera Brand', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/Last3.png?updatedAt=1795690252478' },
 ]
 
+// Dua baris, selang-seling supaya kategori tercampur.
+// Baris pertama jalan ke kiri, baris kedua ke kanan.
+const rows: Connection[][] = [
+  connections.filter((_, index) => index % 2 === 0),
+  connections.filter((_, index) => index % 2 === 1),
+]
+
+// Durasi per baris (detik) -- makin besar makin pelan
+const durations = [50, 60]
+
+// 3 salinan supaya loop tetap penuh di layar lebar
+const copies = [0, 1, 2]
+
 const failedLogos = ref<number[]>([])
 
 const handleLogoError = (id: number): void => {
@@ -48,7 +61,7 @@ const handleLogoError = (id: number): void => {
 <template>
   <section
     id="connection-section"
-      v-fade-section
+    v-fade-section
     class="relative overflow-hidden bg-white py-20 text-black md:py-28"
   >
     <!-- Subtle grid accent -->
@@ -61,9 +74,9 @@ const handleLogoError = (id: number): void => {
       "
     ></div>
 
-    <div class="container relative mx-auto px-4 md:px-6">
+    <div class="relative">
       <!-- Header -->
-      <div v-reveal class="mb-12 text-center">
+      <div v-reveal class="container mx-auto mb-14 px-4 text-center md:px-6">
         <span
           class="font-['Oswald'] text-sm uppercase tracking-[0.35em] text-gray-500"
         >
@@ -80,70 +93,49 @@ const handleLogoError = (id: number): void => {
           <span class="h-1 w-10 bg-black"></span>
           <span class="h-1 w-10 bg-gray-300"></span>
         </div>
-
-        <p class="mx-auto mt-5 max-w-2xl font-['Oswald'] text-gray-600">
-          Perjalanan kami tidak terlepas dari berbagai pihak: kompetisi,
-          komunitas, klub, dan brand yang menjadi bagian dari ekosistem
-          olahraga dan fotografi.
-        </p>
-
-        <p
-          class="mx-auto mt-2 max-w-2xl font-['Oswald'] text-xs uppercase tracking-[0.2em] text-gray-500"
-        >
-          {{ String(connections.length).padStart(2, '0') }} trusted connections
-          — connected through sports &amp; creativity
-        </p>
       </div>
 
-      <!-- Grid -->
-      <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+      <!-- Marquee: logo saja, berjalan terus -->
+      <div class="space-y-4 md:space-y-6">
         <div
-          v-for="(item, index) in connections"
-          :key="item.id"
-          v-reveal
-          class="connection-card group relative overflow-hidden rounded-2xl border border-black/10 bg-gray-50 p-5"
-          :style="{ '--reveal-delay': `${(index % 4) * 100}ms` }"
+          v-for="(row, rowIndex) in rows"
+          :key="rowIndex"
+          class="marquee"
         >
-          <!-- Index number -->
-          <span
-            class="pointer-events-none absolute right-4 top-2 z-10 font-['Oswald'] text-4xl font-extrabold text-black/10 transition-colors duration-500 group-hover:text-black/20"
-          >
-            {{ String(index + 1).padStart(2, '0') }}
-          </span>
-
-          <!-- Logo plate (warna logo asli) -->
           <div
-            class="relative mt-4 flex h-24 items-center justify-center rounded-xl border border-black/10 bg-white px-4 py-3"
+            class="marquee-track"
+            :class="rowIndex % 2 === 0 ? 'is-left' : 'is-right'"
+            :style="{ '--marquee-duration': `${durations[rowIndex]}s` }"
           >
-            <img
-              v-if="item.logo && !failedLogos.includes(item.id)"
-              :src="item.logo"
-              :alt="`${item.name} logo`"
-              loading="lazy"
-              decoding="async"
-              class="connection-logo h-full w-full object-contain"
-              @error="handleLogoError(item.id)"
-            />
-            <span
-              v-else
-              class="text-center font-['Oswald'] text-sm font-semibold uppercase text-neutral-700"
+            <div
+              v-for="copy in copies"
+              :key="copy"
+              class="marquee-group"
+              :aria-hidden="copy > 0 ? 'true' : undefined"
             >
-              {{ item.name }}
-            </span>
-          </div>
-
-          <!-- Caption -->
-          <div class="mt-4">
-            <p
-              class="truncate font-['Oswald'] text-base font-bold uppercase italic tracking-wide"
-            >
-              {{ item.name }}
-            </p>
-            <p
-              class="mt-1 font-['Oswald'] text-[11px] uppercase tracking-[0.2em] text-gray-500"
-            >
-              {{ item.category }}
-            </p>
+              <div
+                v-for="item in row"
+                :key="`${copy}-${item.id}`"
+                class="logo-tile mr-5 flex h-24 w-40 shrink-0 items-center justify-center rounded-2xl border border-black/10 bg-gray-50 p-4 md:mr-6 md:h-28 md:w-48"
+              >
+                <img
+                  v-if="item.logo && !failedLogos.includes(item.id)"
+                  :src="item.logo"
+                  :alt="copy === 0 ? `${item.name} logo` : ''"
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  class="h-full w-full object-contain"
+                  @error="handleLogoError(item.id)"
+                />
+                <span
+                  v-else
+                  class="text-center font-['Oswald'] text-sm font-semibold uppercase text-neutral-700"
+                >
+                  {{ item.name }}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -151,7 +143,7 @@ const handleLogoError = (id: number): void => {
       <!-- Bottom -->
       <div
         v-reveal
-        class="mt-12 flex flex-col items-center justify-between gap-5 md:flex-row"
+        class="container mx-auto mt-14 flex flex-col items-center justify-between gap-5 px-4 md:flex-row md:px-6"
       >
         <p
           class="flex items-center gap-3 font-['Oswald'] text-xs uppercase tracking-[0.2em] text-gray-500"
@@ -201,46 +193,117 @@ const handleLogoError = (id: number): void => {
   transform: translateY(0);
 }
 
-/* Card */
-.connection-card {
-  isolation: isolate;
+/* Marquee */
+.marquee {
+  overflow: hidden;
+  padding: 12px 0; /* ruang untuk efek hover naik + shadow */
+  /* Sisi kiri-kanan memudar ke putih */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
 }
 
-.connection-card.reveal {
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation-duration: var(--marquee-duration, 50s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.marquee-track.is-left {
+  animation-name: marquee-left;
+}
+
+.marquee-track.is-right {
+  animation-name: marquee-right;
+}
+
+/* Berhenti saat di-hover */
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+}
+
+/* 3 salinan -> satu putaran = 1/3 total lebar */
+@keyframes marquee-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translateX(calc(-100% / 3));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Kartu logo */
+.logo-tile {
   transition:
-    opacity 0.9s ease,
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.5s ease,
-    border-color 0.5s ease;
-  transition-delay: var(--reveal-delay, 0s), var(--reveal-delay, 0s), 0s, 0s;
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s ease,
+    border-color 0.4s ease;
 }
 
-.connection-card.reveal.is-visible:hover {
-  transform: translateY(-8px);
+.logo-tile:hover {
+  transform: translateY(-6px);
   border-color: rgb(0 0 0 / 30%);
-  box-shadow: 0 20px 40px rgb(0 0 0 / 12%);
-  transition-delay: 0s;
-}
-
-/* Logo: warna asli */
-.connection-logo {
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.connection-card:hover .connection-logo {
-  transform: scale(1.06);
+  box-shadow: 0 16px 32px rgb(0 0 0 / 12%);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal,
-  .connection-card,
-  .connection-logo {
+  .logo-tile {
     transition: none !important;
     transform: none !important;
   }
 
   .reveal {
     opacity: 1;
+  }
+
+  /* Tanpa animasi: tampilkan satu set logo, rapi di tengah */
+  .marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .marquee-track {
+    width: auto;
+    animation: none !important;
+    justify-content: center;
+  }
+
+  .marquee-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 16px;
+  }
+
+  .marquee-group[aria-hidden='true'] {
+    display: none;
   }
 }
 </style>

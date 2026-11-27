@@ -2,6 +2,10 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { vReveal } from '@/directives/reveal'
 
+// TODO: ganti dengan link foto About yang baru.
+const aboutImage =
+  'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LIGA%201-20261118T072206Z-1-001/LIGA%201/MyHome_UP%20(1%20of%201)-2.jpg?updatedAt=1794987001234'
+
 interface StatItem {
   target: number
   decimals: number
@@ -13,7 +17,7 @@ interface StatItem {
 const stats = ref<StatItem[]>([
   { target: 50, decimals: 0, suffix: '+', label: 'Proyek', current: 0 },
   { target: 98, decimals: 0, suffix: '%', label: 'Kepuasan', current: 0 },
-  { target: 4.9, decimals: 1, suffix: '', label: 'Rating', current: 0 },
+  { target: 5, decimals: 0, suffix: '+', label: 'Tahun Pengalaman', current: 0 },
 ])
 
 const statsRef = ref<HTMLElement | null>(null)
@@ -77,7 +81,7 @@ onBeforeUnmount(() => {
   <section
     id="about-section"
     v-fade-section
-    class="relative overflow-hidden bg-black py-20 text-white md:py-28"
+    class="relative overflow-hidden bg-black py-20 text-white md:py-32"
   >
     <!-- Subtle grid accent -->
     <div
@@ -89,139 +93,124 @@ onBeforeUnmount(() => {
       "
     ></div>
 
+    <!-- Watermark outline -->
+    <div
+      class="about-watermark pointer-events-none absolute -bottom-6 -right-4 select-none font-['Oswald'] font-extrabold uppercase italic leading-none"
+      aria-hidden="true"
+    >
+      MyHome
+    </div>
+
+    <!-- Glow -->
+    <div
+      class="pointer-events-none absolute -left-24 top-1/4 h-[420px] w-[420px] rounded-full bg-white/5 blur-[120px]"
+    ></div>
+
     <div class="container relative mx-auto px-4 md:px-6">
-      <div class="flex flex-col items-center gap-14 lg:flex-row lg:gap-20">
-        <!-- Image -->
-        <div v-reveal class="about-image group relative w-full lg:w-1/2">
-          <!-- Offset frame -->
+      <div class="flex flex-col items-center gap-16 lg:flex-row lg:gap-24">
+        <!-- Image (bersih, tanpa overlay apa pun) -->
+        <div
+          v-reveal
+          class="about-from-left about-image group relative w-full lg:w-[46%]"
+        >
+          <!-- Dekorasi di luar gambar: pola titik -->
           <div
-            class="absolute -bottom-4 -right-4 h-full w-full rounded-2xl border border-white/20 transition-transform duration-500 group-hover:translate-x-1 group-hover:translate-y-1"
+            class="about-dots pointer-events-none absolute -left-6 -top-6 h-32 w-32 md:-left-8 md:-top-8 md:h-40 md:w-40"
+          ></div>
+
+          <!-- Dekorasi di luar gambar: frame offset -->
+          <div
+            class="absolute -bottom-5 -right-5 h-full w-full rounded-3xl border border-white/25 transition-transform duration-700 group-hover:translate-x-2 group-hover:translate-y-2"
           ></div>
 
           <div
-            class="relative overflow-hidden rounded-2xl border border-white/10 bg-neutral-900"
+            class="relative overflow-hidden rounded-3xl border border-white/10 bg-neutral-900"
           >
             <img
-              src="https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LIGA%201-20261118T072206Z-1-001/LIGA%201/MyHome_UP%20(1%20of%201)-2.jpg?updatedAt=1794987001234"
+              :src="aboutImage"
               alt="Tentang MyHome Photosports"
               loading="lazy"
-              class="about-photo h-[350px] w-full object-cover md:h-[500px]"
+              class="about-photo h-[400px] w-full object-cover md:h-[580px]"
             />
-
-            <div
-              class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"
-            ></div>
-
-            <!-- Index number -->
-            <span
-              class="pointer-events-none absolute right-5 top-3 font-['Oswald'] text-5xl font-extrabold text-white/30 transition-colors duration-500 group-hover:text-white/60"
-            >
-              01
-            </span>
-
-            <!-- Experience badge -->
-            <div
-              class="absolute bottom-5 left-5 flex items-center gap-3 rounded-xl border border-white/10 bg-black/60 px-4 py-3 backdrop-blur-sm transition-transform duration-500 group-hover:-translate-y-1"
-            >
-              <span
-                class="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-black"
-              >
-                <svg
-                  class="h-6 w-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
-                  />
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M9 22V12h6v10"
-                  />
-                </svg>
-              </span>
-              <div class="leading-tight">
-                <p class="font-['Oswald'] text-xl font-bold text-white">
-                  5+ Tahun
-                </p>
-                <p
-                  class="font-['Oswald'] text-[11px] uppercase tracking-[0.2em] text-gray-400"
-                >
-                  Pengalaman
-                </p>
-              </div>
-            </div>
           </div>
         </div>
 
         <!-- Content -->
         <div
           v-reveal
-          class="w-full lg:w-1/2"
+          class="about-from-right w-full lg:w-[54%]"
           style="--reveal-delay: 150ms"
         >
-          <span
-            class="font-['Oswald'] text-sm uppercase tracking-[0.35em] text-gray-400"
-          >
-            Who We Are
-          </span>
+          <div class="flex items-center gap-4">
+            <span class="h-px w-10 bg-white/40"></span>
+            <span
+              class="font-['Oswald'] text-sm uppercase tracking-[0.35em] text-gray-400"
+            >
+              Who We Are
+            </span>
+          </div>
 
           <h2
-            class="mt-3 font-['Oswald'] text-5xl font-extrabold uppercase italic leading-tight tracking-tight md:text-6xl"
+            class="mt-4 font-['Oswald'] text-5xl font-extrabold uppercase italic leading-[1.05] tracking-tight md:text-6xl"
           >
-            Tentang <span class="text-gray-500">MyHome Photosports</span>
+            Tentang
+            <span class="block text-gray-500">MyHome Photosports</span>
           </h2>
 
-          <div class="mt-5 mb-7 flex items-center gap-2">
-            <span class="h-1 w-10 bg-white"></span>
-            <span class="h-1 w-10 bg-gray-600"></span>
+          <div class="mt-6 mb-8 flex items-center gap-2">
+            <span class="h-1 w-12 bg-white"></span>
+            <span class="h-1 w-6 bg-gray-600"></span>
           </div>
 
           <p
-            class="mb-4 font-['Oswald'] text-lg font-semibold leading-relaxed text-white md:text-xl"
+            class="mb-6 font-['Oswald'] text-2xl font-semibold leading-snug text-white md:text-3xl"
           >
             Mengabadikan Momen, Menceritakan Perjalanan.
           </p>
 
-          <p
-            class="mb-4 font-['Oswald'] text-base leading-relaxed text-gray-400 md:text-lg"
+          <div
+            class="space-y-4 font-['Oswald'] text-base leading-relaxed text-gray-400 md:text-lg"
           >
-            MyHome Photosports merupakan penyedia jasa dokumentasi olahraga
-            profesional yang berbasis di Jember, Jawa Timur.
-          </p>
+            <p>
+              MyHome Photosports merupakan penyedia jasa dokumentasi olahraga
+              profesional yang berbasis di Jember, Jawa Timur.
+            </p>
 
-          <p
-            class="mb-4 font-['Oswald'] text-base leading-relaxed text-gray-400 md:text-lg"
-          >
-            Kami berfokus pada dokumentasi visual di berbagai cabang olahraga,
-            mulai dari kompetisi sepak bola, minisoccer, futsal, basket, hingga
-            berbagai event olahraga lainnya.
-          </p>
+            <p>
+              Kami berfokus pada dokumentasi visual di berbagai cabang olahraga,
+              mulai dari kompetisi sepak bola, minisoccer, futsal, basket,
+              hingga berbagai event olahraga lainnya.
+            </p>
 
-          <p
-            class="mb-4 font-['Oswald'] text-base leading-relaxed text-gray-400 md:text-lg"
-          >
-            Dengan tim fotografer yang berpengalaman dan memiliki ketertarikan
-            besar terhadap dunia olahraga, kami berkomitmen menghadirkan
-            dokumentasi visual berkualitas tinggi untuk mengabadikan setiap
-            momen, perjuangan, dan cerita di balik sebuah pertandingan.
-          </p>
+            <p>
+              Dengan tim fotografer yang berpengalaman dan memiliki
+              ketertarikan besar terhadap dunia olahraga, kami berkomitmen
+              menghadirkan dokumentasi visual berkualitas tinggi untuk
+              mengabadikan setiap momen, perjuangan, dan cerita di balik
+              sebuah pertandingan.
+            </p>
+          </div>
 
-          <p
-            class="mb-8 border-l-2 border-white pl-4 font-['Oswald'] text-base italic leading-relaxed text-white md:text-lg"
+          <!-- Quote -->
+          <blockquote
+            class="relative mt-8 rounded-2xl border border-white/10 bg-white/5 py-5 pl-16 pr-6"
           >
-            Bagi kami, setiap pertandingan memiliki cerita yang layak untuk
-            diabadikan.
-          </p>
+            <span
+              class="absolute left-5 top-1 font-['Oswald'] text-6xl font-extrabold leading-none text-white/25"
+              aria-hidden="true"
+            >
+              “
+            </span>
+            <p
+              class="font-['Oswald'] text-base italic leading-relaxed text-white md:text-lg"
+            >
+              Bagi kami, setiap pertandingan memiliki cerita yang layak untuk
+              diabadikan.
+            </p>
+          </blockquote>
 
           <!-- Statistics -->
-          <div ref="statsRef" class="grid grid-cols-3 gap-3 md:gap-4">
+          <div ref="statsRef" class="mt-8 grid grid-cols-3 gap-3 md:gap-4">
             <div
               v-for="(stat, index) in stats"
               :key="stat.label"
@@ -235,7 +224,7 @@ onBeforeUnmount(() => {
                 {{ formatValue(stat) }}
               </p>
               <p
-                class="mt-1 font-['Oswald'] text-[11px] uppercase tracking-[0.2em] text-gray-500 transition-colors duration-300 group-hover:text-gray-600 md:text-xs"
+                class="mt-1 font-['Oswald'] text-[10px] uppercase leading-tight tracking-[0.2em] text-gray-500 transition-colors duration-300 group-hover:text-gray-600 md:text-xs"
               >
                 {{ stat.label }}
               </p>
@@ -245,7 +234,7 @@ onBeforeUnmount(() => {
           <!-- Button -->
           <a
             href="#contact-section"
-            class="group/btn mt-9 inline-flex items-center gap-3 rounded-full border border-white bg-white px-8 py-3.5 font-['Oswald'] text-xs font-bold uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-transparent hover:text-white"
+            class="group/btn mt-10 inline-flex items-center gap-3 rounded-full border border-white bg-white px-8 py-3.5 font-['Oswald'] text-xs font-bold uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-transparent hover:text-white"
           >
             Hubungi Kami
             <svg
@@ -285,6 +274,38 @@ onBeforeUnmount(() => {
   transform: translateY(0);
 }
 
+/* Gambar & teks masuk dari samping di layar besar */
+@media (min-width: 1024px) {
+  .about-from-left.reveal {
+    transform: translateX(-56px);
+  }
+
+  .about-from-right.reveal {
+    transform: translateX(56px);
+  }
+
+  .about-from-left.reveal.is-visible,
+  .about-from-right.reveal.is-visible {
+    transform: translateX(0);
+  }
+}
+
+/* Watermark outline */
+.about-watermark {
+  font-size: clamp(120px, 22vw, 340px);
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 7%);
+}
+
+/* Pola titik dekoratif */
+.about-dots {
+  background-image: radial-gradient(
+    rgb(255 255 255 / 35%) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 16px 16px;
+}
+
 /* Stat card: reveal + hover digabung */
 .stat-card.reveal {
   transition:
@@ -307,7 +328,7 @@ onBeforeUnmount(() => {
 /* Foto: warna asli, zoom pelan saat hover */
 .about-photo {
   transform: scale(1.06);
-  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .about-image:hover .about-photo {

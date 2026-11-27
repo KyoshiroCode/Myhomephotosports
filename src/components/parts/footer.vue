@@ -51,9 +51,6 @@
                     <li class="flex items-start gap-3">
                         <span class="text-gray-400 text-sm">myhomephotosports.com</span>
                     </li>
-                    <li class="flex items-start gap-3 text-gray-400 text-sm">
-                        https://satriandrastudio.com/
-                    </li>
                     </ul>
                 </div>
                 

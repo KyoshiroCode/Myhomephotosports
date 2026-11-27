@@ -7,7 +7,7 @@ export type Category =
   | 'Kompetisi Lokal'
   | 'Minisoccer'
   | 'Futsal'
-  | 'Padel & Tenis'
+  | 'Padel'
 
 export interface GalleryItem {
   id: number
