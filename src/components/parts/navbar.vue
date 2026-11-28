@@ -48,7 +48,7 @@ const otherServices: OtherService[] = [
   },
   {
     name: 'BarBar PlayStation',
-    offerings: 'PS4 · PS5 · Nintendo Switch OLED',
+    offerings: 'PS3 · PS4 · PS5 · Nintendo Switch OLED',
     instagram: '@ps4jember',
     link: 'https://www.instagram.com/ps4jember/',
     logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/Logo%20Background%20Transparant.png',
@@ -91,6 +91,13 @@ const isSolid = computed(
 
 const closeMenu = (): void => {
   isMenuOpen.value = false
+}
+
+// Kunci / buka scroll halaman (dipakai saat menu mobile terbuka)
+const setScrollLock = (locked: boolean): void => {
+  const value = locked ? 'hidden' : ''
+  document.documentElement.style.overflow = value
+  document.body.style.overflow = value
 }
 
 /* ---------- Dropdown behaviour ---------- */
@@ -198,6 +205,8 @@ const onScroll = (): void => {
 const onResize = (): void => {
   onScroll()
   syncIndicator()
+  // Kalau layar melebar ke desktop saat menu mobile terbuka, tutup menunya
+  if (window.innerWidth >= 1024 && isMenuOpen.value) closeMenu()
 }
 
 const onKeydown = (e: KeyboardEvent): void => {
@@ -226,12 +235,12 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
   window.removeEventListener('keydown', onKeydown)
   document.removeEventListener('click', onDocumentClick)
-  document.body.style.overflow = ''
+  setScrollLock(false)
 })
 
-// Kunci scroll body saat menu mobile terbuka
+// Kunci scroll halaman saat menu mobile terbuka
 watch(isMenuOpen, (open) => {
-  document.body.style.overflow = open ? 'hidden' : ''
+  setScrollLock(open)
   if (open) hidden.value = false
   else isMobileOtherOpen.value = false
 })
@@ -250,8 +259,19 @@ watch(
 
 /* ---------- Navigasi ---------- */
 const scrollToSection = async (href: string): Promise<void> => {
+  const wasMenuOpen = isMenuOpen.value
+
   closeMenu()
   isOtherOpen.value = false
+
+  // Penting: buka kunci scroll SEKARANG, sebelum scrollTo dijalankan.
+  // Kalau tidak, di HP scroll ke section (mis. "Hubungi Kami") bisa gagal
+  // karena halaman masih terkunci oleh menu yang baru ditutup.
+  if (wasMenuOpen) {
+    setScrollLock(false)
+    await nextTick()
+    await new Promise((resolve) => setTimeout(resolve, 60))
+  }
 
   // Home
   if (href === '/') {
@@ -294,8 +314,11 @@ const scrollToSection = async (href: string): Promise<void> => {
 
 <template>
   <header class="fixed inset-x-0 top-0 z-50">
-    <!-- transform dipasang di nav (bukan header) supaya menu mobile yang fixed tidak terpengaruh -->
-    <nav class="nav-shell relative" :class="{ 'is-hidden': hidden }">
+    <!--
+      z-20 membuat navbar (termasuk tombol hamburger / X) SELALU di atas menu mobile (z-10).
+      transform dipasang di nav (bukan header) supaya menu mobile yang fixed tidak terpengaruh.
+    -->
+    <nav class="nav-shell relative z-20" :class="{ 'is-hidden': hidden }">
       <!-- Gradien lembut di atas hero (lebih tinggi dari navbar -> tidak ada garis tepi) -->
       <div
         class="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-black/60 via-black/20 to-transparent transition-opacity duration-700"
@@ -510,12 +533,17 @@ const scrollToSection = async (href: string): Promise<void> => {
           </a>
         </div>
 
-        <!-- Mobile toggle -->
+        <!-- Mobile toggle (hamburger <-> X). Tetap terlihat saat menu terbuka. -->
         <button
           type="button"
-          class="relative flex h-10 w-10 items-center justify-center lg:hidden"
+          class="relative flex h-11 w-11 items-center justify-center rounded-full border transition-colors duration-500 lg:hidden"
+          :class="
+            isMenuOpen
+              ? 'border-white/40 bg-white/10'
+              : 'border-transparent'
+          "
           :aria-expanded="isMenuOpen"
-          aria-label="Toggle navigation menu"
+          :aria-label="isMenuOpen ? 'Tutup menu' : 'Buka menu'"
           aria-controls="mobile-menu"
           @click="isMenuOpen = !isMenuOpen"
         >
@@ -534,19 +562,13 @@ const scrollToSection = async (href: string): Promise<void> => {
       ></div>
     </nav>
 
-    <!-- Mobile menu (sibling dari nav supaya tidak terkena backdrop-filter / transform) -->
+    <!-- Mobile menu: berada DI BAWAH nav (z-10) supaya tombol X tidak tertutup -->
     <Transition name="menu">
       <div
         v-if="isMenuOpen"
         id="mobile-menu"
-        class="fixed inset-0 z-50 overflow-y-auto bg-black pt-32 lg:hidden backdrop-blur-sm"
+        class="mobile-menu fixed inset-0 z-10 overflow-y-auto overscroll-contain bg-black pt-28 lg:hidden"
       >
-        <!-- Overlay mencegah klik di belakang saat menu mobile terbuka -->
-        <div
-          class="absolute inset-0 bg-black/90 backdrop-blur-sm"
-          @click="isMenuOpen = false"
-        ></div>
-
         <!-- Grid accent -->
         <div
           class="pointer-events-none absolute inset-0 opacity-[0.05]"
@@ -557,14 +579,19 @@ const scrollToSection = async (href: string): Promise<void> => {
           "
         ></div>
 
-        <div class="relative z-10 mx-auto flex min-h-full max-w-7xl flex-col px-5 pb-10">
+        <!-- Glow -->
+        <div
+          class="pointer-events-none absolute -right-24 top-24 h-72 w-72 rounded-full bg-white/10 blur-[100px]"
+        ></div>
+
+        <div class="relative mx-auto flex min-h-full max-w-7xl flex-col px-5 pb-10">
           <a
             v-for="(link, index) in navLinks"
             :key="link.label"
             :href="link.href"
             class="mobile-link"
             :class="{ 'is-active': activeHref === link.href }"
-            :style="{ transitionDelay: `${index * 70 + 80}ms` }"
+            :style="{ '--i': index }"
             @click.prevent="scrollToSection(link.href)"
           >
             <span>{{ link.label }}</span>
@@ -578,13 +605,13 @@ const scrollToSection = async (href: string): Promise<void> => {
             type="button"
             class="mobile-link w-full text-left"
             :class="{ 'is-active': isMobileOtherOpen }"
-            :style="{ transitionDelay: `${navLinks.length * 70 + 80}ms` }"
+            :style="{ '--i': navLinks.length }"
             :aria-expanded="isMobileOtherOpen"
             @click="isMobileOtherOpen = !isMobileOtherOpen"
           >
             <span>Other Services</span>
             <svg
-              class="h-5 w-5 text-white/50 transition-transform duration-300"
+              class="h-5 w-5 text-white/50 transition-transform duration-500"
               :class="{ 'rotate-180': isMobileOtherOpen }"
               fill="none"
               stroke="currentColor"
@@ -600,57 +627,73 @@ const scrollToSection = async (href: string): Promise<void> => {
             </svg>
           </button>
 
-          <Transition name="collapse">
-            <div
-              v-if="isMobileOtherOpen"
-              class="border-b border-white/10 py-2"
-            >
-              <a
-                v-for="unit in otherServices"
-                :key="unit.name"
-                :href="unit.link"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex items-center gap-4 rounded-xl p-3 transition-colors duration-300 active:bg-white/10"
-              >
-                <span
-                  class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl p-2"
-                  :class="unit.stage === 'light' ? 'bg-white' : 'bg-neutral-800'"
+          <!-- Accordion: tinggi dianimasikan lewat grid-template-rows -->
+          <div class="accordion" :class="{ 'is-open': isMobileOtherOpen }">
+            <div class="accordion-inner">
+              <div class="border-b border-white/10 py-2">
+                <a
+                  v-for="unit in otherServices"
+                  :key="unit.name"
+                  :href="unit.link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center gap-4 rounded-xl p-3 transition-colors duration-300 active:bg-white/10"
                 >
-                  <img
-                    :src="unit.logo"
-                    :alt="`${unit.name} logo`"
-                    loading="lazy"
-                    class="h-full w-full object-contain"
-                  />
-                </span>
-                <span class="min-w-0 flex-1">
                   <span
-                    class="block truncate font-['Oswald'] text-base font-bold uppercase tracking-wide text-white"
+                    class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl p-2"
+                    :class="unit.stage === 'light' ? 'bg-white' : 'bg-neutral-800'"
                   >
-                    {{ unit.name }}
+                    <img
+                      :src="unit.logo"
+                      :alt="`${unit.name} logo`"
+                      loading="lazy"
+                      class="h-full w-full object-contain"
+                    />
                   </span>
-                  <span
-                    class="mt-0.5 block font-['Oswald'] text-xs tracking-[0.1em] text-gray-400"
-                  >
-                    {{ unit.instagram }}
+                  <span class="min-w-0 flex-1">
+                    <span
+                      class="block truncate font-['Oswald'] text-base font-bold uppercase tracking-wide text-white"
+                    >
+                      {{ unit.name }}
+                    </span>
+                    <span
+                      class="mt-0.5 block font-['Oswald'] text-xs tracking-[0.1em] text-gray-400"
+                    >
+                      {{ unit.instagram }}
+                    </span>
                   </span>
-                </span>
-              </a>
+                </a>
+              </div>
             </div>
-          </Transition>
+          </div>
 
+          <!-- CTA mobile: berdiri sendiri, TIDAK memakai class .mobile-link
+               (itu yang sebelumnya menimpa bg, border, padding & warna teks) -->
           <a
             href="#contact-section"
-            class="mobile-link mobile-cta mt-8 justify-center rounded-full border border-white bg-white py-4 text-center text-sm font-bold tracking-[0.2em] text-black"
-            :style="{ transitionDelay: `${(navLinks.length + 1) * 70 + 120}ms` }"
+            class="mobile-cta"
+            :style="{ '--i': navLinks.length + 1 }"
             @click.prevent="scrollToSection('#contact-section')"
           >
             Hubungi Kami
+            <svg
+              class="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M5 12h14m-7-7 7 7-7 7"
+              />
+            </svg>
           </a>
 
           <p
-            class="mt-auto pt-12 font-['Oswald'] text-xs uppercase tracking-[0.25em] text-gray-500"
+            class="mobile-foot mt-auto pt-12 font-['Oswald'] text-xs uppercase tracking-[0.25em] text-gray-500"
           >
             MyHome Photosports — Capture The Moment.
           </p>
@@ -732,7 +775,7 @@ const scrollToSection = async (href: string): Promise<void> => {
 .burger {
   position: relative;
   display: block;
-  width: 26px;
+  width: 24px;
   height: 14px;
 }
 
@@ -743,8 +786,8 @@ const scrollToSection = async (href: string): Promise<void> => {
   height: 2px;
   background: #fff;
   transition:
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    top 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .burger span:nth-child(1) {
@@ -781,10 +824,7 @@ const scrollToSection = async (href: string): Promise<void> => {
   font-weight: 800;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-  transition:
-    color 0.3s ease,
-    opacity 0.5s ease,
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.3s ease;
 }
 
 .mobile-link.is-active,
@@ -792,48 +832,115 @@ const scrollToSection = async (href: string): Promise<void> => {
   color: #fff;
 }
 
+/* CTA mobile: style lengkap & mandiri (tidak bergantung utility Tailwind,
+   jadi tidak bisa ditimpa oleh .mobile-link) */
 .mobile-cta {
-  border-bottom: 1px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 16px 24px;
+  border: 1px solid #fff;
+  border-radius: 9999px;
+  background: #fff;
+  color: #000;
+  font-family: 'Oswald', sans-serif;
   font-size: 14px;
   font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
-.mobile-cta:hover {
-  color: #000;
+.mobile-cta:hover,
+.mobile-cta:active {
+  background: transparent;
+  color: #fff;
 }
 
-/* Menu transition */
-.menu-enter-active,
+/* Accordion halus (animasi tinggi lewat grid rows) */
+.accordion {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
+}
+
+.accordion.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Menu mobile: terbuka seperti lingkaran yang membesar dari tombol X */
+.menu-enter-active {
+  transition:
+    clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
+}
+
 .menu-leave-active {
-  transition: opacity 0.3s ease;
+  transition:
+    clip-path 0.55s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.4s ease 0.1s;
 }
 
 .menu-enter-from,
 .menu-leave-to {
   opacity: 0;
+  clip-path: circle(0% at calc(100% - 40px) 44px);
 }
 
-.menu-enter-from .mobile-link {
-  opacity: 0;
-  transform: translateY(18px);
+.menu-enter-to,
+.menu-leave-from {
+  opacity: 1;
+  clip-path: circle(150% at calc(100% - 40px) 44px);
 }
 
-.menu-leave-active .mobile-link {
-  transition-delay: 0s !important;
-}
-
-/* Accordion mobile */
-.collapse-enter-active,
-.collapse-leave-active {
+/* Isi menu muncul berurutan */
+.menu-enter-active .mobile-link,
+.menu-enter-active .mobile-foot {
   transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s ease;
+  transition-delay: calc(var(--i, 0) * 70ms + 220ms), calc(var(--i, 0) * 70ms + 220ms), 0s;
 }
 
-.collapse-enter-from,
-.collapse-leave-to {
+.menu-enter-from .mobile-link,
+.menu-enter-from .mobile-foot {
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translateY(24px);
+}
+
+/* CTA ikut muncul berurutan (sebelumnya numpang di .mobile-link) */
+.menu-enter-active .mobile-cta {
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease,
+    color 0.3s ease;
+  transition-delay:
+    calc(var(--i, 0) * 70ms + 220ms),
+    calc(var(--i, 0) * 70ms + 220ms),
+    0s,
+    0s;
+}
+
+.menu-enter-from .mobile-cta {
+  opacity: 0;
+  transform: translateY(24px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -843,13 +950,20 @@ const scrollToSection = async (href: string): Promise<void> => {
   .nav-indicator,
   .burger span,
   .mobile-link,
+  .mobile-cta,
+  .accordion,
   .menu-enter-active,
   .menu-leave-active,
+  .menu-enter-active .mobile-link,
+  .menu-enter-active .mobile-cta,
   .dropdown-enter-active,
-  .dropdown-leave-active,
-  .collapse-enter-active,
-  .collapse-leave-active {
+  .dropdown-leave-active {
     transition: none !important;
+  }
+
+  .menu-enter-from,
+  .menu-leave-to {
+    clip-path: none;
   }
 }
 </style>

@@ -52,7 +52,7 @@ const services: ServiceItem[] = [
   },
   {
     id: 5,
-    title: 'Dokumentasi Padel & Tenis',
+    title: 'Dokumentasi Padel',
     description:
       'Dokumentasi pertandingan dan aktivitas olahraga di lapangan padel maupun tenis.',
     image:
@@ -77,7 +77,7 @@ const stripWords = [
   'Minisoccer',
   'Futsal',
   'Basket',
-  'Padel & Tenis',
+  'Padel',
   'Event Olahraga',
 ]
 
@@ -108,7 +108,7 @@ const businessUnits: BusinessUnit[] = [
     id: 2,
     name: 'BarBar PlayStation',
     description: 'Layanan penyewaan konsol game untuk kebutuhan hiburan Anda.',
-    offerings: ['PlayStation 4', 'PlayStation 5', 'Nintendo Switch OLED'],
+    offerings: ['PlayStation 3', 'PlayStation 4', 'PlayStation 5', 'Nintendo Switch OLED'],
     instagram: '@ps4jember',
     link: 'https://www.instagram.com/ps4jember/',
     logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/Logo%20Background%20Transparant.png',
@@ -316,17 +316,7 @@ const initials = (name: string): string =>
                   : 'bg-gradient-to-br from-neutral-800 to-black'
               "
             >
-              <!-- Pola tipis di panggung -->
-              <div
-                class="pointer-events-none absolute inset-0 opacity-[0.07]"
-                :style="{
-                  backgroundImage:
-                    unit.stage === 'light'
-                      ? 'linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)'
-                      : 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)',
-                  backgroundSize: '32px 32px',
-                }"
-              ></div>
+            
 
               <span
                 class="absolute left-5 top-3 font-['Oswald'] text-4xl font-extrabold"

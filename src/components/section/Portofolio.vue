@@ -18,24 +18,24 @@ const galleryItems: GalleryItem[] = [
   // LIGA 1
   {
     id: 1,
-    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LIGA%201-20261118T072206Z-1-001/LIGA%201/MyHome_Persija%20(12%20of%2072).jpg?updatedAt=1794987125680',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/liga1/MyHome_Persija%20(68%20of%2072).jpg?updatedAt=1795874786502',
     alt: 'Aksi pertandingan sepak bola',
-    title: 'Liga 1',
-    description: 'Dokumentasi pertandingan Liga 1 Indonesia',
+    title: 'BRI Super League',
+    description: 'Dokumentasi pertandingan BRI Super League',
     category: 'LIGA 1',
     delay: '0.1s',
-    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%201.png',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%201.png?updatedAt=1795773472739',
   },
 
   {
     id: 2,
     image: 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&q=80',
     alt: 'Pemain sepak bola sedang bertanding',
-    title: 'Liga 2',
-    description: 'Dokumentasi pertandingan Liga 2',
+    title: 'Pegadaian Championship',
+    description: 'Dokumentasi pertandingan Pegadaian Championship',
     category: 'LIGA 2',
     delay: '0.3s',
-    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%202.png',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%202.png?updatedAt=1795773473121',
   },
 
   // LIGA 3
@@ -43,11 +43,11 @@ const galleryItems: GalleryItem[] = [
     id: 3,
     image: 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=1200&q=80',
     alt: 'Pemain sepak bola membawa bola',
-    title: 'Liga 3',
-    description: 'Dokumentasi kompetisi Liga 3',
+    title: 'PNM Liga Nusantara',
+    description: 'Dokumentasi kompetisi PNM Liga Nusantara',
     category: 'LIGA 3',
     delay: '0.5s',
-    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%203.png',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%203.png?updatedAt=1795773474106',
   },
 
   // LIGA 4
@@ -55,25 +55,25 @@ const galleryItems: GalleryItem[] = [
     id: 4,
     image: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=1200&q=80',
     alt: 'Pemain sepak bola sedang beraksi',
-    title: 'Liga 4',
-    description: 'Dokumentasi kompetisi Liga 4',
+    title: 'Piala Presiden Liga 4',
+    description: 'Dokumentasi kompetisi Piala Presiden Liga 4',
     category: 'LIGA 4',
     delay: '0.7s',
     logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/IMG_5317.PNG?updatedAt=1795688884726',
   },
-
-  // KOMPETISI LOKAL
+  // PADEL
   {
     id: 5,
-    image: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Kompetisi sepak bola lokal',
-    title: 'Kompetisi Lokal',
-    description: 'Dokumentasi turnamen dan kompetisi lokal',
-    category: 'Kompetisi Lokal',
-    delay: '0.9s',
-    logo: '',
+    image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Pertandingan padel dan tenis',
+    title: 'Padel & Tenis',
+    description: 'Dokumentasi aksi di arena padel dan tenis',
+    category: 'Padel',
+    delay: '1.5s',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/JPC.png?updatedAt=1795690239410',
   },
 
+  
   // MINISOCCER
   {
     id: 6,
@@ -89,25 +89,25 @@ const galleryItems: GalleryItem[] = [
   // FUTSAL
   {
     id: 7,
-    image: 'https://images.unsplash.com/photo-1592094653962-4d9a3b6e1b9a?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/futsal/SCRL_0152.jpg?updatedAt=1795872487058',
     alt: 'Pertandingan futsal',
     title: 'Futsal',
     description: 'Momen intens pertandingan futsal indoor',
     category: 'Futsal',
     delay: '1.3s',
-    logo: '',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/GKV80_Federasi%20Futsal%20Indonesia%20(FFI)-logobase.net.png?updatedAt=1795773473974',
   },
 
-  // PADEL
+  // KOMPETISI LOKAL
   {
     id: 8,
-    image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Pertandingan padel dan tenis',
-    title: 'Padel & Tenis',
-    description: 'Dokumentasi aksi di arena padel dan tenis',
-    category: 'Padel',
-    delay: '1.5s',
-    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/JPC.png?updatedAt=1795690239410',
+    image: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Kompetisi sepak bola lokal',
+    title: 'Kompetisi Lokal',
+    description: 'Dokumentasi turnamen dan kompetisi lokal',
+    category: 'Kompetisi Lokal',
+    delay: '0.9s',
+    logo: '',
   },
 ]
 

@@ -1,14 +1,37 @@
 <script setup lang="ts">
-// import "@/components/section/Hero.vue"
-// import Hero from "@/components/section/Hero.vue";
-// import Navbar from "@/components/parts/navbar.vue";
-// import About from "@/components/section/About.vue";
-// import portofolio from "@/components/section/Portofolio.vue";
-// import Service from "@/components/section/Service.vue";
-// import Footer from "@/components/parts/footer.vue";
-// import  Contact from "@/components/section/Contact.vue";
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import loading from "@/components/parts/loading.vue";
+
+const preloadImages = [
+  'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/carousel-hero/MAIN%20DISPLAY%20HERO%20SECTION%20(1%20of%201).jpg',
+];
+
+const showLoading = ref(true);
+
+const router = useRouter();
+
+// Tampilkan loading pada setiap navigasi (refresh, masuk gallery, kembali home, dst.)
+router.beforeEach(() => {
+  showLoading.value = true;
+});
+
+const onLoadingDone = (): void => {
+  // Tunggu animasi keluar (slide up) selesai sebelum loading dihapus dari DOM
+  setTimeout(() => {
+    showLoading.value = false;
+  }, 900); // sama durasi dengan .loader-leave-active di loading.vue
+};
 </script>
 
 <template>
-   <RouterView />
+  <loading v-if="showLoading" :images="preloadImages" @done="onLoadingDone" />
+  <RouterView />
 </template>
+
+<style scoped>
+/* Pastikan loading screen selalu di terdepan soal z-index */
+:deep(.loader) {
+  z-index: 9999;
+}
+</style>

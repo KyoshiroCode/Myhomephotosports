@@ -172,7 +172,7 @@ onMounted(() => {
         >
           <div :key="currentSlide" aria-live="polite">
             <span
-              class="hero-item mb-5 inline-block bg-white px-4 py-2 font-['Oswald'] text-xs font-semibold uppercase tracking-[0.25em] text-black md:text-sm"
+              class="hero-item mb-5 inline-block bg-white px-6 py-2.5 font-['Oswald'] text-xs font-semibold uppercase tracking-[0.25em] text-black md:text-sm"
               style="--i: 0"
             >
               {{ activeSlide.label }}
