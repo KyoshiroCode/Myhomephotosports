@@ -13,7 +13,7 @@ interface Connection {
 // Semua id dibuat unik (sebelumnya id 14 dipakai dua kali: Madura United & Persela)
 const connections: Connection[] = [
   // Federasi / Kompetisi
-  { id: 1, name: 'PSSI', category: 'Federasi', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/1%20PSSI%20-%20Football%20Association%20of%20Indonesia.jpeg?updatedAt=1795690188705' },
+  { id: 1, name: 'PSSI', category: 'Federasi', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/1%20PSSI%20-%20Football%20Association%20of%20Indonesia.jpeg?updatedAt=1795893818789' },
   { id: 2, name: 'iLeague', category: 'Kompetisi', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/2%20iLeague.png?updatedAt=1795690197085' },
   { id: 3, name: 'BRI Super League', category: 'Kompetisi', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%201.png?updatedAt=1795773472739' },
   { id: 4, name: 'Pegadaian Championship', category: 'Kompetisi', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%202.png?updatedAt=1795773473121' },

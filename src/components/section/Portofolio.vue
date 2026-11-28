@@ -89,7 +89,7 @@ const galleryItems: GalleryItem[] = [
   // FUTSAL
   {
     id: 7,
-    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/futsal/SCRL_0152.jpg?updatedAt=1795872487058',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/futsal/SCRL_0171.jpg?updatedAt=1795872497314',
     alt: 'Pertandingan futsal',
     title: 'Futsal',
     description: 'Momen intens pertandingan futsal indoor',
@@ -101,7 +101,7 @@ const galleryItems: GalleryItem[] = [
   // KOMPETISI LOKAL
   {
     id: 8,
-    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/kompetisi_lokal/SCRL_0190.jpg?updatedAt=1795873586152',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/kompetisi_lokal/0%20MAIN%20DISPLAY.jpg?updatedAt=1795873598029',
     alt: 'Kompetisi sepak bola lokal',
     title: 'Kompetisi Lokal',
     description: 'Dokumentasi turnamen dan kompetisi lokal',
