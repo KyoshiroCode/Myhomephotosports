@@ -17,7 +17,7 @@ const connections: Connection[] = [
   { id: 2, name: 'iLeague', category: 'Kompetisi', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/2%20iLeague.png?updatedAt=1795690197085' },
   { id: 3, name: 'BRI Super League', category: 'Kompetisi', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%201.png?updatedAt=1795773472739' },
   { id: 4, name: 'Pegadaian Championship', category: 'Kompetisi', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%202.png?updatedAt=1795773473121' },
-  { id: 5, name: 'PNM Liga Nusantara', category: 'Kompetisi', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%203.png?updatedAt=1795773474106' },
+  { id: 5, name: 'PNM Liga Nusantara', category: 'Kompetisi', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/PNM_Liga_Nusantara_Logo.png' },
   { id: 6, name: 'Piala Presiden Liga 4', category: 'Kompetisi', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/IMG_5317.PNG?updatedAt=1795688884726' },
 
   // Komunitas

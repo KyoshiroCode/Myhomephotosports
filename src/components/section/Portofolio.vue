@@ -47,7 +47,7 @@ const galleryItems: GalleryItem[] = [
     description: 'Dokumentasi kompetisi PNM Liga Nusantara',
     category: 'LIGA 3',
     delay: '0.5s',
-    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/liga%203.png?updatedAt=1795773474106',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/PNM_Liga_Nusantara_Logo.png',
   },
 
   // LIGA 4
