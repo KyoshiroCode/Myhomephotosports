@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import {
+  ref,
+  computed,
+  watch,
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { vReveal } from '@/directives/reveal'
 import { galleryItems } from '@/data/pictures'
@@ -11,8 +18,11 @@ const goToHome = (): void => {
   router.push('/')
 }
 
-// Kategori disamakan dengan kartu di section Portfolio,
-// supaya klik "Minisoccer", "Futsal", dst. langsung membuka kategori yang benar.
+const scrollToTop = (): void => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+/* ---------- Tipe & kategori ---------- */
 type Category =
   | 'all'
   | 'LIGA 1'
@@ -24,15 +34,14 @@ type Category =
   | 'Futsal'
   | 'Padel'
 
-interface GalleryItem {
-  id: number
-  image: string
-  title: string
-  category: Exclude<Category, 'all'>
-  location: string
-  description: string
-  size: string
+/* width & height OPSIONAL di data. Kalau diisi, layout langsung akurat tanpa
+   perlu mengukur gambar. Kalau tidak, rasio diukur otomatis dari file gambar. */
+type PhotoItem = (typeof galleryItems)[number] & {
+  width?: number
+  height?: number
 }
+
+const photos = galleryItems as PhotoItem[]
 
 const activeCategory = ref<Category>('all')
 const selectedIndex = ref<number | null>(null)
@@ -49,6 +58,10 @@ const categories: { label: string; value: Category }[] = [
   { label: 'Padel', value: 'Padel' },
 ]
 
+const countFor = (value: Category): number =>
+  value === 'all'
+    ? photos.length
+    : photos.filter((p) => p.category === value).length
 
 /* ---------- Kategori <-> URL ---------- */
 const validCategories: Category[] = categories.map((c) => c.value)
@@ -66,38 +79,135 @@ const syncCategory = (): void => {
 
 watch(() => route.query.category, syncCategory, { immediate: true })
 
-const setCategory = (category: Category): void => {
+const setCategory = (category: Category, e?: Event): void => {
   router.replace({
     query: category === 'all' ? {} : { category },
   })
+
+  // Di mobile chip bisa di-scroll horizontal: bawa chip aktif ke tengah.
+  const el = e?.currentTarget as HTMLElement | null | undefined
+  el?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
 }
 
 const filteredGallery = computed(() =>
   activeCategory.value === 'all'
-    ? galleryItems
-    : galleryItems.filter((item) => item.category === activeCategory.value)
+    ? photos
+    : photos.filter((item) => item.category === activeCategory.value)
 )
 
-/* ---------- Layout Pinterest (mobile) ----------
-   Di mobile galeri jadi 2 kolom masonry dengan tinggi kartu bervariasi.
-   Rasio dipilih berurutan supaya tinggi kartu selalu stabil (foto di-crop
-   object-cover), jadi layout tidak loncat saat gambar lazy-load.
-   Kartu bertanda `row-span-2` selalu dibuat paling tinggi.
-   Di layar sm ke atas rasio ini dilepas (sm:aspect-auto) dan grid desktop
-   dipakai seperti semula. */
-const mobileRatios = [
-  'aspect-[3/4]',
-  'aspect-square',
-  'aspect-[4/5]',
-  'aspect-[5/6]',
-  'aspect-[2/3]',
-  'aspect-square',
-]
+/* ---------- Masonry (Pinterest) ----------
+   1. Rasio asli tiap foto diukur sekali lalu di-cache.
+   2. Foto dibagi ke N kolom: selalu masuk ke kolom yang paling pendek,
+      jadi tinggi kolom hampir rata dan tidak ada ruang kosong.
+   3. Tiap kartu memakai aspect-ratio aslinya, jadi tinggi sudah pasti
+      sebelum gambar selesai dimuat (tidak ada layout loncat). */
+const ratios = ref<Record<number, number>>({})
+const ready = ref(false)
+let loadToken = 0
 
-const mobileRatio = (item: { size: string }, index: number): string =>
-  item.size ? 'aspect-[2/3]' : mobileRatios[index % mobileRatios.length]!
+const MIN_RATIO = 0.55 // paling tinggi (portrait ekstrem dipotong sedikit)
+const MAX_RATIO = 1.9 // paling lebar (panorama dipotong sedikit)
+const FALLBACK_RATIO = 0.8
+
+const clamp = (n: number): number => Math.min(MAX_RATIO, Math.max(MIN_RATIO, n))
+
+const displayRatio = (item: PhotoItem): number =>
+  clamp(ratios.value[item.id] ?? FALLBACK_RATIO)
+
+const measure = (item: PhotoItem): Promise<void> =>
+  new Promise((resolve) => {
+    if (ratios.value[item.id]) return resolve()
+
+    if (item.width && item.height) {
+      ratios.value[item.id] = item.width / item.height
+      return resolve()
+    }
+
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      ratios.value[item.id] = img.naturalWidth / img.naturalHeight || 1
+      resolve()
+    }
+    img.onerror = () => {
+      ratios.value[item.id] = 1
+      resolve()
+    }
+    img.src = item.image
+  })
+
+watch(
+  filteredGallery,
+  async (list) => {
+    const token = ++loadToken
+
+    if (list.every((item) => ratios.value[item.id])) {
+      ready.value = true
+      return
+    }
+
+    ready.value = false
+
+    // Tunggu semua rasio, tapi jangan menahan halaman lebih dari 4 detik.
+    await Promise.race([
+      Promise.all(list.map(measure)),
+      new Promise<void>((r) => setTimeout(r, 4000)),
+    ])
+
+    if (token === loadToken) ready.value = true
+  },
+  { immediate: true }
+)
+
+/* Jumlah kolom mengikuti lebar layar */
+const colCount = ref(2)
+
+const updateCols = (): void => {
+  const w = window.innerWidth
+  colCount.value = w >= 1536 ? 4 : w >= 768 ? 3 : 2
+}
+
+interface Placed {
+  item: PhotoItem
+  index: number
+}
+
+const columns = computed<Placed[][]>(() => {
+  const n = colCount.value
+  const cols: Placed[][] = Array.from({ length: n }, () => [])
+  const heights: number[] = new Array(n).fill(0)
+
+  filteredGallery.value.forEach((item, index) => {
+    let target = 0
+    for (let i = 1; i < n; i++) {
+      if (heights[i]! < heights[target]! - 0.0001) target = i
+    }
+    cols[target]!.push({ item, index })
+    heights[target]! += 1 / displayRatio(item)
+  })
+
+  return cols
+})
+
+/* Skeleton saat rasio gambar masih diukur */
+const skeletonPattern = [1.25, 0.8, 1.1, 0.7, 1.4, 0.9, 1.0, 0.75]
+const skeletonColumns = computed(() =>
+  Array.from({ length: colCount.value }, (_, c) =>
+    [0, 1, 2].map((r) => skeletonPattern[(c * 3 + r) % skeletonPattern.length]!)
+  )
+)
+
+/* ---------- Tombol melayang (Home & Ke atas) ---------- */
+const showFloating = ref(false)
+
+const onScroll = (): void => {
+  showFloating.value = window.scrollY > 480
+}
 
 /* ---------- Lightbox ---------- */
+const closeBtn = ref<HTMLButtonElement | null>(null)
+const imgLoaded = ref(false)
+
 const selectedImage = computed(() =>
   selectedIndex.value === null
     ? null
@@ -130,14 +240,63 @@ const onKeydown = (e: KeyboardEvent): void => {
   if (e.key === 'ArrowLeft') showPrev()
 }
 
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+/* Swipe kiri/kanan di mobile */
+let touchX = 0
+let touchY = 0
+
+const onTouchStart = (e: TouchEvent): void => {
+  const t = e.touches[0]
+  if (!t) return
+  touchX = t.clientX
+  touchY = t.clientY
+}
+
+const onTouchEnd = (e: TouchEvent): void => {
+  const t = e.changedTouches[0]
+  if (!t) return
+  const dx = t.clientX - touchX
+  const dy = t.clientY - touchY
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return
+  if (dx < 0) showNext()
+  else showPrev()
+}
+
+/* Kunci scroll halaman + preload foto sebelah + fokus ke tombol tutup */
+watch(selectedImage, (img) => {
+  document.body.style.overflow = img ? 'hidden' : ''
+  if (img) nextTick(() => closeBtn.value?.focus())
+})
+
+watch(selectedIndex, (i) => {
+  imgLoaded.value = false
+  if (i === null) return
+  const total = filteredGallery.value.length
+  ;[(i + 1) % total, (i - 1 + total) % total].forEach((n) => {
+    const next = filteredGallery.value[n]
+    if (next) new Image().src = next.image
+  })
+})
+
+onMounted(() => {
+  updateCols()
+  onScroll()
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('resize', updateCols, { passive: true })
+  window.addEventListener('scroll', onScroll, { passive: true })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('resize', updateCols)
+  window.removeEventListener('scroll', onScroll)
+  document.body.style.overflow = ''
+})
 </script>
 
 <template>
   <section
     id="gallery"
-    class="relative overflow-hidden bg-white pb-20 pt-32 text-black md:pb-28"
+    class="relative overflow-hidden bg-white pb-28 pt-28 text-black md:pb-28 md:pt-32"
   >
     <!-- Subtle grid accent -->
     <div
@@ -149,12 +308,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       "
     ></div>
 
-    <div class="container relative mx-auto px-4 md:px-6">
+    <div class="container relative mx-auto px-3 sm:px-4 md:px-6">
       <!-- Header -->
-      <div v-reveal class="mb-12 text-center">
+      <div v-reveal class="mb-8 text-center md:mb-12">
         <button
           type="button"
-          class="mb-8 inline-flex items-center gap-2 rounded-full border border-black/20 px-5 py-2.5 font-['Oswald'] text-xs uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-black hover:text-white"
+          class="mb-6 inline-flex items-center gap-2 rounded-full border border-black/20 px-4 py-2.5 font-['Oswald'] text-xs uppercase tracking-[0.2em] text-black transition-colors duration-300 hover:bg-black hover:text-white md:mb-8 md:px-5"
           @click="goToHome"
         >
           <svg
@@ -176,241 +335,348 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
         <div>
           <span
-            class="font-['Oswald'] text-sm uppercase tracking-[0.35em] text-gray-500"
+            class="font-['Oswald'] text-xs uppercase tracking-[0.35em] text-gray-500 md:text-sm"
           >
             Our Photography
           </span>
 
           <h2
-            class="mt-3 font-['Oswald'] text-5xl font-extrabold uppercase italic tracking-tight md:text-6xl"
+            class="mt-3 font-['Oswald'] text-4xl font-extrabold uppercase italic tracking-tight sm:text-5xl md:text-6xl"
           >
             Our Gallery
           </h2>
 
-          <div class="mx-auto mt-5 flex items-center justify-center gap-2">
+          <div class="mx-auto mt-4 flex items-center justify-center gap-2 md:mt-5">
             <span class="h-1 w-10 bg-black"></span>
             <span class="h-1 w-10 bg-gray-300"></span>
           </div>
 
-          <p class="mx-auto mt-5 max-w-xl font-['Oswald'] text-gray-600">
+          <p
+            class="mx-auto mt-4 max-w-xl px-2 font-['Oswald'] text-sm text-gray-600 md:mt-5 md:text-base"
+          >
             Setiap momen memiliki cerita. Lihat berbagai hasil dokumentasi
             olahraga yang telah kami abadikan.
           </p>
         </div>
       </div>
 
-      <!-- Filter -->
-      <div v-reveal class="mb-4 flex flex-wrap justify-center gap-2.5">
-        <button
-          v-for="category in categories"
-          :key="category.value"
-          type="button"
-          :class="[
-            'rounded-full border px-5 py-2 font-[Oswald] text-xs uppercase tracking-[0.2em] transition-all duration-300',
-            activeCategory === category.value
-              ? 'border-black bg-black text-white'
-              : 'border-black/15 bg-white text-gray-600 hover:border-black hover:text-black',
-          ]"
-          @click="setCategory(category.value)"
+      <!-- Filter: satu baris yang bisa digeser di mobile, wrap di desktop -->
+      <div v-reveal class="-mx-3 sm:mx-0">
+        <div
+          class="no-scrollbar flex snap-x gap-2 overflow-x-auto px-3 pb-2 sm:flex-wrap sm:justify-center sm:gap-2.5 sm:overflow-visible sm:px-0"
+          role="group"
+          aria-label="Filter kategori foto"
         >
-          {{ category.label }}
-        </button>
+          <button
+            v-for="category in categories"
+            :key="category.value"
+            type="button"
+            :aria-pressed="activeCategory === category.value"
+            :class="[
+              'inline-flex shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 font-[Oswald] text-xs uppercase tracking-[0.15em] transition-all duration-300 sm:px-5 sm:tracking-[0.2em]',
+              activeCategory === category.value
+                ? 'border-black bg-black text-white'
+                : 'border-black/15 bg-white text-gray-600 hover:border-black hover:text-black',
+              countFor(category.value) === 0 ? 'opacity-50' : '',
+            ]"
+            @click="setCategory(category.value, $event)"
+          >
+            {{ category.label }}
+            <span
+              :class="[
+                'text-[10px] tracking-normal',
+                activeCategory === category.value
+                  ? 'text-white/60'
+                  : 'text-gray-400',
+              ]"
+            >
+              {{ countFor(category.value) }}
+            </span>
+          </button>
+        </div>
       </div>
 
       <p
-        class="mb-10 text-center font-['Oswald'] text-xs uppercase tracking-[0.25em] text-gray-500"
+        class="mb-6 mt-3 text-center font-['Oswald'] text-xs uppercase tracking-[0.25em] text-gray-500 md:mb-10"
+        aria-live="polite"
       >
         {{ String(filteredGallery.length).padStart(2, '0') }} Photos
       </p>
 
-      <!-- Grid
-           Mobile : masonry 2 kolom ala Pinterest (CSS columns)
-           sm+    : grid seperti sebelumnya -->
-      <TransitionGroup
-        name="gallery"
-        tag="div"
-        class="block columns-2 gap-3 sm:columns-auto sm:grid sm:auto-rows-[250px] sm:grid-cols-2 sm:gap-5 lg:grid-cols-3"
+      <!-- Skeleton (selama rasio foto diukur) -->
+      <div
+        v-if="!ready && filteredGallery.length > 0"
+        class="flex items-start gap-2.5 sm:gap-4"
+        aria-hidden="true"
       >
         <div
-          v-for="(item, index) in filteredGallery"
-          :key="item.id"
-          v-reveal
-          :class="[
-            'gallery-item group relative mb-3 cursor-pointer break-inside-avoid overflow-hidden rounded-2xl border border-black/10 bg-gray-100 sm:mb-0 sm:aspect-auto',
-            mobileRatio(item, index),
-            item.size,
-          ]"
-          :style="{ '--reveal-delay': `${(index % 6) * 80}ms` }"
-          role="button"
-          tabindex="0"
-          :aria-label="`Buka foto ${item.title}`"
-          @click="openLightbox(index)"
-          @keydown.enter="openLightbox(index)"
+          v-for="(col, ci) in skeletonColumns"
+          :key="ci"
+          class="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-4"
         >
-          <img
-            :src="item.image"
-            :alt="item.title"
-            loading="lazy"
-            class="gallery-image h-full w-full object-cover"
-          />
-
-          <!-- Index number -->
-          <span
-            class="pointer-events-none absolute right-3 top-2 font-['Oswald'] text-3xl font-extrabold text-white/30 transition-colors duration-500 group-hover:text-white/60 sm:right-4 sm:top-3 sm:text-5xl"
-          >
-            {{ String(index + 1).padStart(2, '0') }}
-          </span>
-
-          <!-- Overlay -->
           <div
-            class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/20 to-transparent p-3 opacity-90 transition-opacity duration-500 group-hover:opacity-100 sm:p-6"
-          >
-            <span
-              class="font-['Oswald'] text-[10px] uppercase tracking-[0.15em] text-gray-300 sm:text-xs sm:tracking-[0.2em]"
-            >
-              {{ item.location }}
-            </span>
-
-            <h3
-              class="mt-1 font-['Oswald'] text-[15px] font-bold uppercase italic leading-tight tracking-wide text-white sm:mt-2 sm:text-2xl sm:leading-normal"
-            >
-              {{ item.title }}
-            </h3>
-
-            <div class="mt-2 flex items-center justify-between sm:mt-3">
-              <span
-                class="font-['Oswald'] text-[10px] uppercase tracking-[0.15em] text-white sm:text-xs sm:tracking-[0.2em]"
-              >
-                View Photo
-              </span>
-
-              <span
-                class="flex h-7 w-7 items-center justify-center rounded-full border border-white/50 text-white transition-colors duration-300 group-hover:bg-white group-hover:text-black sm:h-9 sm:w-9"
-              >
-                <svg
-                  class="h-3.5 w-3.5 sm:h-4 sm:w-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M15 3h6v6m-11 5L21 3M5 7H3v14h14v-2"
-                  />
-                </svg>
-              </span>
-            </div>
-          </div>
+            v-for="(r, ri) in col"
+            :key="ri"
+            class="skeleton rounded-xl sm:rounded-2xl"
+            :style="{ aspectRatio: String(1 / r) }"
+          ></div>
         </div>
-      </TransitionGroup>
+      </div>
+
+      <!-- Masonry -->
+      <div
+        v-else-if="filteredGallery.length > 0"
+        :key="activeCategory"
+        class="flex items-start gap-2.5 sm:gap-4"
+      >
+        <div
+          v-for="(col, ci) in columns"
+          :key="ci"
+          class="flex min-w-0 flex-1 flex-col gap-2.5 sm:gap-4"
+        >
+          <button
+            v-for="{ item, index } in col"
+            :key="item.id"
+            type="button"
+            class="photo-card group relative block w-full overflow-hidden rounded-xl border border-black/10 bg-gray-100 text-left sm:rounded-2xl"
+            :style="{
+              aspectRatio: String(displayRatio(item)),
+              animationDelay: `${(index % 8) * 60}ms`,
+            }"
+            :aria-label="`Buka foto ${item.title}`"
+            @click="openLightbox(index)"
+          >
+            <img
+              :src="item.image"
+              :alt="item.title"
+              loading="lazy"
+              decoding="async"
+              class="photo-image h-full w-full object-cover"
+            />
+
+            <!-- Caption: selalu tampil ringkas di mobile, muncul saat hover di desktop -->
+            <div
+              class="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/30 to-transparent px-2.5 pb-2.5 pt-10 transition-opacity duration-300 sm:px-5 sm:pb-5 sm:pt-16 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
+            >
+              <span
+                class="truncate font-['Oswald'] text-[9px] uppercase tracking-[0.15em] text-gray-300 sm:text-xs sm:tracking-[0.2em]"
+              >
+                {{ item.location }}
+              </span>
+
+              <h3
+                class="mt-0.5 line-clamp-2 font-['Oswald'] text-[13px] font-bold uppercase italic leading-tight tracking-wide text-white sm:mt-1.5 sm:text-xl"
+              >
+                {{ item.title }}
+              </h3>
+            </div>
+          </button>
+        </div>
+      </div>
 
       <!-- Empty state -->
       <div
-        v-if="filteredGallery.length === 0"
+        v-else
         class="py-20 text-center font-['Oswald'] uppercase tracking-[0.2em] text-gray-400"
       >
-        No photos available.
+        <p>Belum ada foto di kategori ini.</p>
+        <button
+          type="button"
+          class="mt-5 rounded-full border border-black/20 px-5 py-2 text-xs tracking-[0.2em] text-black transition-colors hover:bg-black hover:text-white"
+          @click="setCategory('all')"
+        >
+          Lihat semua foto
+        </button>
       </div>
 
       <!-- Bottom -->
       <div
-        class="mt-16 flex flex-col items-center justify-between gap-4 border-t border-black/10 pt-8 md:flex-row"
+        class="mt-14 flex flex-col items-center justify-between gap-3 border-t border-black/10 pt-8 text-center md:mt-16 md:flex-row md:gap-4 md:text-left"
       >
         <p
-          class="font-['Oswald'] text-sm uppercase tracking-widest text-gray-500"
+          class="font-['Oswald'] text-xs uppercase tracking-widest text-gray-500 md:text-sm"
         >
           MyHome Photosports — Professional Sports Photography
         </p>
 
         <p
-          class="font-['Oswald'] text-sm font-bold uppercase tracking-widest text-black"
+          class="font-['Oswald'] text-xs font-bold uppercase tracking-widest text-black md:text-sm"
         >
           Every Picture Tells A Story.
         </p>
       </div>
     </div>
 
-    <!-- Lightbox -->
-    <Transition name="lightbox">
+    <!-- Tombol melayang: Home (kiri) & ke atas (kanan) -->
+    <Transition name="float">
       <div
-        v-if="selectedImage"
-        class="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm md:p-10"
-        @click.self="closeLightbox"
+        v-if="showFloating && !selectedImage"
+        class="pointer-events-none fixed inset-x-4 bottom-4 z-40 flex items-center justify-between pb-[env(safe-area-inset-bottom)] md:inset-x-8 md:bottom-8"
       >
-        <!-- Close -->
         <button
           type="button"
-          aria-label="Tutup preview"
-          class="absolute right-5 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition-colors duration-300 hover:bg-white hover:text-black"
-          @click="closeLightbox"
+          class="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-black px-4 py-3 font-['Oswald'] text-xs uppercase tracking-[0.2em] text-white shadow-lg shadow-black/30 transition-transform duration-300 active:scale-95"
+          @click="goToHome"
         >
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg
+            class="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
               stroke-width="2"
-              d="M6 18L18 6M6 6l12 12"
+              d="M3 10.5L12 3l9 7.5M5 9.5V20h5v-5h4v5h5V9.5"
+            />
+          </svg>
+          Home
+        </button>
+
+        <button
+          type="button"
+          aria-label="Kembali ke atas"
+          class="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-black shadow-lg shadow-black/20 transition-transform duration-300 active:scale-95"
+          @click="scrollToTop"
+        >
+          <svg
+            class="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 15l7-7 7 7"
             />
           </svg>
         </button>
+      </div>
+    </Transition>
 
-        <!-- Prev -->
-        <button
-          v-if="filteredGallery.length > 1"
-          type="button"
-          aria-label="Foto sebelumnya"
-          class="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-white transition-colors duration-300 hover:bg-white hover:text-black md:left-6"
-          @click="showPrev"
+    <!-- Lightbox -->
+    <Transition name="lightbox">
+      <div
+        v-if="selectedImage"
+        class="fixed inset-0 z-[100] flex flex-col bg-black/95 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="selectedImage.title"
+        @touchstart.passive="onTouchStart"
+        @touchend.passive="onTouchEnd"
+      >
+        <!-- Top bar -->
+        <div
+          class="flex items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))] md:px-8 md:pt-6"
         >
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
+          <span
+            class="font-['Oswald'] text-xs uppercase tracking-[0.3em] text-gray-400"
+          >
+            <template v-if="selectedIndex !== null">
+              {{ String(selectedIndex + 1).padStart(2, '0') }} /
+              {{ String(filteredGallery.length).padStart(2, '0') }}
+            </template>
+          </span>
 
-        <!-- Next -->
-        <button
-          v-if="filteredGallery.length > 1"
-          type="button"
-          aria-label="Foto berikutnya"
-          class="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 text-white transition-colors duration-300 hover:bg-white hover:text-black md:right-6"
-          @click="showNext"
+          <button
+            ref="closeBtn"
+            type="button"
+            aria-label="Tutup preview"
+            class="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition-colors duration-300 hover:bg-white hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            @click="closeLightbox"
+          >
+            <svg
+              class="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Stage: klik area kosong untuk menutup -->
+        <div
+          class="relative flex min-h-0 flex-1 items-center justify-center px-2 md:px-20"
+          @click.self="closeLightbox"
         >
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
+          <button
+            v-if="filteredGallery.length > 1"
+            type="button"
+            aria-label="Foto sebelumnya"
+            class="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white backdrop-blur transition-colors duration-300 hover:bg-white hover:text-black md:left-6"
+            @click="showPrev"
+          >
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
 
-        <div class="lightbox-panel flex w-full max-w-5xl flex-col items-center">
+          <!-- Spinner -->
+          <span
+            v-if="!imgLoaded"
+            class="absolute h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white"
+            aria-hidden="true"
+          ></span>
+
           <img
+            :key="selectedImage.id"
             :src="selectedImage.image"
             :alt="selectedImage.title"
-            class="max-h-[75vh] max-w-full rounded-xl object-contain shadow-2xl"
+            :class="[
+              'lightbox-img max-h-full max-w-full rounded-lg object-contain shadow-2xl transition-opacity duration-300 md:rounded-xl',
+              imgLoaded ? 'opacity-100' : 'opacity-0',
+            ]"
+            @load="imgLoaded = true"
           />
 
-          <div class="mt-6 text-center">
-            <span
-              class="font-['Oswald'] text-xs uppercase tracking-[0.3em] text-gray-400"
-            >
-              {{ selectedImage.location }}
-              <template v-if="selectedIndex !== null">
-                — {{ String(selectedIndex + 1).padStart(2, '0') }} /
-                {{ String(filteredGallery.length).padStart(2, '0') }}
-              </template>
-            </span>
+          <button
+            v-if="filteredGallery.length > 1"
+            type="button"
+            aria-label="Foto berikutnya"
+            class="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white backdrop-blur transition-colors duration-300 hover:bg-white hover:text-black md:right-6"
+            @click="showNext"
+          >
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
 
-            <h3
-              class="mt-2 font-['Oswald'] text-3xl font-extrabold uppercase italic tracking-tight text-white"
-            >
-              {{ selectedImage.title }}
-            </h3>
+        <!-- Caption -->
+        <div
+          class="px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 text-center md:pb-8"
+        >
+          <span
+            class="font-['Oswald'] text-xs uppercase tracking-[0.3em] text-gray-400"
+          >
+            {{ selectedImage.location }}
+          </span>
 
-            <p class="mt-2 font-['Oswald'] text-sm text-gray-400">
-              {{ selectedImage.description }}
-            </p>
-          </div>
+          <h3
+            class="mt-1.5 font-['Oswald'] text-2xl font-extrabold uppercase italic tracking-tight text-white md:text-3xl"
+          >
+            {{ selectedImage.title }}
+          </h3>
+
+          <p
+            v-if="selectedImage.description"
+            class="mx-auto mt-1.5 line-clamp-2 max-w-2xl font-['Oswald'] text-sm text-gray-400"
+          >
+            {{ selectedImage.description }}
+          </p>
         </div>
       </div>
     </Transition>
@@ -418,7 +684,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </template>
 
 <style scoped>
-/* Scroll reveal */
+/* Scroll reveal (header & filter) */
 .reveal {
   opacity: 0;
   transform: translateY(30px);
@@ -433,61 +699,96 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   transform: translateY(0);
 }
 
-/* Card: reveal + hover digabung */
-.gallery-item {
-  isolation: isolate;
+/* Sembunyikan scrollbar chip filter */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-.gallery-item.reveal {
+/* Kartu foto */
+.photo-card {
+  isolation: isolate;
+  cursor: zoom-in;
+  opacity: 0;
+  animation: photo-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   transition:
-    opacity 0.9s ease,
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.5s ease,
     border-color 0.5s ease;
-  transition-delay: var(--reveal-delay, 0s), var(--reveal-delay, 0s), 0s, 0s;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.gallery-item.reveal.is-visible:hover {
-  transform: translateY(-8px);
-  border-color: rgb(0 0 0 / 30%);
-  box-shadow: 0 20px 40px rgb(0 0 0 / 18%);
-  transition-delay: 0s;
+.photo-card:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
 }
 
-/* Gambar: warna asli, zoom pelan saat hover */
-.gallery-image {
-  transform: scale(1.04);
+.photo-image {
   transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.gallery-item:hover .gallery-image {
-  transform: scale(1.1);
+/* Efek hover hanya untuk perangkat dengan mouse */
+@media (hover: hover) {
+  .photo-card:hover {
+    border-color: rgb(0 0 0 / 30%);
+    box-shadow: 0 20px 40px rgb(0 0 0 / 18%);
+  }
+
+  .photo-card:hover .photo-image {
+    transform: scale(1.06);
+  }
 }
 
-/* Filter transition */
-.gallery-enter-active,
-.gallery-leave-active {
+/* Feedback saat disentuh di mobile */
+.photo-card:active .photo-image {
+  transform: scale(1.03);
+}
+
+@keyframes photo-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Skeleton */
+.skeleton {
+  background: linear-gradient(
+    100deg,
+    #f3f4f6 30%,
+    #e5e7eb 50%,
+    #f3f4f6 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Tombol melayang */
+.float-enter-active,
+.float-leave-active {
   transition:
-    opacity 0.4s ease,
-    transform 0.4s ease;
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.gallery-enter-from {
+.float-enter-from,
+.float-leave-to {
   opacity: 0;
-  transform: translateY(25px) scale(0.96);
-}
-
-.gallery-leave-to {
-  opacity: 0;
-  transform: scale(0.95);
-}
-
-.gallery-leave-active {
-  position: absolute;
-}
-
-.gallery-move {
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(16px);
 }
 
 /* Lightbox */
@@ -496,37 +797,27 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   transition: opacity 0.3s ease;
 }
 
-.lightbox-enter-active .lightbox-panel,
-.lightbox-leave-active .lightbox-panel {
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .lightbox-enter-from,
 .lightbox-leave-to {
   opacity: 0;
 }
 
-.lightbox-enter-from .lightbox-panel,
-.lightbox-leave-to .lightbox-panel {
-  transform: scale(0.96);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .reveal,
-  .gallery-item,
-  .gallery-image,
-  .gallery-enter-active,
-  .gallery-leave-active,
-  .gallery-move,
+  .photo-card,
+  .photo-image,
+  .skeleton,
+  .float-enter-active,
+  .float-leave-active,
   .lightbox-enter-active,
-  .lightbox-leave-active,
-  .lightbox-panel {
+  .lightbox-leave-active {
     transition: none !important;
     animation: none !important;
     transform: none !important;
   }
 
-  .reveal {
+  .reveal,
+  .photo-card {
     opacity: 1;
   }
 }
