@@ -14,7 +14,7 @@ const slides: HeroSlide[] = [
   {
     image:
       'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/carousel-hero/MAIN%20DISPLAY%20HERO%20SECTION%20(1%20of%201).jpg',
-    label: 'Selamat Datang di MyHome Photosports',
+    label: 'Welcome To',
     title: 'MyHome Photosports',
     description:
       'Jasa dokumentasi olahraga profesional. Mengabadikan setiap momen, menangkap setiap cerita.',

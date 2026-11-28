@@ -11,9 +11,13 @@ const showLoading = ref(true);
 
 const router = useRouter();
 
-// Tampilkan loading pada setiap navigasi (refresh, masuk gallery, kembali home, dst.)
-router.beforeEach(() => {
-  showLoading.value = true;
+// Tampilkan loading hanya saat pindah halaman (path berbeda).
+// Filter kategori di gallery (ubah query saja, path sama) tidak memicu loading
+// agar layar tidak berkedip saat klik tombol Liga 1 / Event / dst.
+router.beforeEach((to, from) => {
+  if (to.path !== from.path) {
+    showLoading.value = true;
+  }
 });
 
 const onLoadingDone = (): void => {

@@ -43,8 +43,8 @@ const otherServices: OtherService[] = [
     offerings: 'Wedding · Engagement · Graduation',
     instagram: '@myhome.picture',
     link: 'https://www.instagram.com/myhome.picture/',
-    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/White.png',
-    stage: 'dark',
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/Black.png?updatedAt=1795775448120',
+    stage: 'light',
   },
   {
     name: 'BarBar PlayStation',

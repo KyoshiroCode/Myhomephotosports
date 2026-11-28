@@ -29,7 +29,7 @@ const services: ServiceItem[] = [
     description:
       'Mengabadikan setiap aksi dan momen terbaik di lapangan minisoccer.',
     image:
-      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/service-assets/SCRL_0145.jpg',
+      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/minisoccer/0MAIN%20DISPLAY%201.jpg?updatedAt=1795872995052',
     size: '',
   },
   {
@@ -38,7 +38,7 @@ const services: ServiceItem[] = [
     description:
       'Dokumentasi pertandingan dan kompetisi futsal dengan hasil visual berkualitas.',
     image:
-      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/service-assets/SCRL_0165.jpg',
+      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/futsal/SCRL_0161.jpg?updatedAt=1795872496340',
     size: '',
   },
   {
@@ -47,7 +47,7 @@ const services: ServiceItem[] = [
     description:
       'Mengabadikan setiap aksi, atmosfer, dan momen kompetitif di lapangan basket.',
     image:
-      'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1200&q=80',
+      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/basket/SGBC%206%20Juli%202026%20by%20MyHomePhotoSport%20(135%20of%201553).jpg?updatedAt=1795873070271',
     size: '',
   },
   {
@@ -56,7 +56,7 @@ const services: ServiceItem[] = [
     description:
       'Dokumentasi pertandingan dan aktivitas olahraga di lapangan padel maupun tenis.',
     image:
-      'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=1200&q=80',
+      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/padel/main%20display.jpg?updatedAt=1795884805584',
     size: '',
   },
   {
@@ -65,7 +65,7 @@ const services: ServiceItem[] = [
     description:
       'Layanan dokumentasi untuk berbagai kegiatan, kompetisi, dan penyelenggaraan event olahraga.',
     image:
-      'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1200&q=80',
+      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/event/Pushbike%20Pandhalungan%2022%20November%202026%20by%20MYHOMEphotosports%20(2004%20of%202012).jpg?updatedAt=1795874065060',
     size: 'md:col-span-2 lg:col-span-4',
     featured: true,
   },
@@ -101,8 +101,8 @@ const businessUnits: BusinessUnit[] = [
     offerings: ['Wedding', 'Engagement', 'Graduation'],
     instagram: '@myhome.picture',
     link: 'https://www.instagram.com/myhome.picture/',
-    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/White.png',
-    stage: 'dark', // logo tulisan putih
+    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/Black.png?updatedAt=1795775448120',
+    stage: 'light', // logo tulisan putih
   },
   {
     id: 2,

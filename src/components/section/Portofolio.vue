@@ -29,7 +29,7 @@ const galleryItems: GalleryItem[] = [
 
   {
     id: 2,
-    image: 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/Liga%202/LIGA%202/DELTRAS%20(12%20of%2026).jpg?updatedAt=1794987408467',
     alt: 'Pemain sepak bola sedang bertanding',
     title: 'Pegadaian Championship',
     description: 'Dokumentasi pertandingan Pegadaian Championship',
@@ -41,7 +41,7 @@ const galleryItems: GalleryItem[] = [
   // LIGA 3
   {
     id: 3,
-    image: 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/liga3/liga3%20(1%20of%201).jpg',
     alt: 'Pemain sepak bola membawa bola',
     title: 'PNM Liga Nusantara',
     description: 'Dokumentasi kompetisi PNM Liga Nusantara',
@@ -53,7 +53,7 @@ const galleryItems: GalleryItem[] = [
   // LIGA 4
   {
     id: 4,
-    image: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/liga4/MAIN%20DISPLAY%202.jpg?updatedAt=1795874460522',
     alt: 'Pemain sepak bola sedang beraksi',
     title: 'Piala Presiden Liga 4',
     description: 'Dokumentasi kompetisi Piala Presiden Liga 4',
@@ -64,7 +64,7 @@ const galleryItems: GalleryItem[] = [
   // PADEL
   {
     id: 5,
-    image: 'https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/padel/main%20display.jpg?updatedAt=1795884805584',
     alt: 'Pertandingan padel dan tenis',
     title: 'Padel & Tenis',
     description: 'Dokumentasi aksi di arena padel dan tenis',
@@ -77,7 +77,7 @@ const galleryItems: GalleryItem[] = [
   // MINISOCCER
   {
     id: 6,
-    image: 'https://images.unsplash.com/photo-1553778263-73a83bab9b0c?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/minisoccer/SCRL_0145.jpg?updatedAt=1795872994423',
     alt: 'Pertandingan minisoccer',
     title: 'Minisoccer',
     description: 'Aksi cepat dan dinamis di lapangan minisoccer',
@@ -95,13 +95,13 @@ const galleryItems: GalleryItem[] = [
     description: 'Momen intens pertandingan futsal indoor',
     category: 'Futsal',
     delay: '1.3s',
-    logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/GKV80_Federasi%20Futsal%20Indonesia%20(FFI)-logobase.net.png?updatedAt=1795773473974',
+    logo: '',
   },
 
   // KOMPETISI LOKAL
   {
     id: 8,
-    image: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=80',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/kompetisi_lokal/SCRL_0190.jpg?updatedAt=1795873586152',
     alt: 'Kompetisi sepak bola lokal',
     title: 'Kompetisi Lokal',
     description: 'Dokumentasi turnamen dan kompetisi lokal',

@@ -4,7 +4,7 @@ import { vReveal } from '@/directives/reveal'
 
 // TODO: ganti dengan link foto About yang baru.
 const aboutImage =
-  'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LIGA%201-20261118T072206Z-1-001/LIGA%201/MyHome_UP%20(1%20of%201)-2.jpg?updatedAt=1794987001234'
+  'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/liga1/MyHome_Nikon%20(1%20of%201).jpg?updatedAt=1795874647014'
 
 interface StatItem {
   target: number
