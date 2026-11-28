@@ -22,6 +22,10 @@ const scrollToTop = (): void => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
+/* Logo watermark di pojok kiri bawah tiap foto */
+const LOGO_URL =
+  'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/White%20Horizontal.png?updatedAt=1795775450819'
+
 /* ---------- Tipe & kategori ---------- */
 type Category =
   | 'all'
@@ -292,6 +296,58 @@ const onTouchEnd = (e: TouchEvent): void => {
   else showPrev()
 }
 
+/* ---------- Aksi foto: bagikan, salin link, unduh ---------- */
+const toast = ref('')
+let toastTimer: ReturnType<typeof setTimeout> | undefined
+
+const showToast = (message: string): void => {
+  toast.value = message
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => (toast.value = ''), 2200)
+}
+
+/* Link yang dibagikan membuka galeri langsung di foto ini (?photo=ID),
+   dengan kategori yang sedang aktif. */
+const photoUrl = (item: PhotoItem): string => {
+  const query: Record<string, string> = { photo: String(item.id) }
+  if (activeCategory.value !== 'all') query.category = activeCategory.value
+
+  return new URL(
+    router.resolve({ path: route.path, query }).href,
+    window.location.href
+  ).href
+}
+
+const copyLink = async (): Promise<void> => {
+  const item = selectedImage.value
+  if (!item) return
+
+  try {
+    await navigator.clipboard.writeText(photoUrl(item))
+    showToast('Link disalin')
+  } catch {
+    showToast('Gagal menyalin link')
+  }
+}
+
+const sharePhoto = async (): Promise<void> => {
+  const item = selectedImage.value
+  if (!item) return
+
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ url: photoUrl(item) })
+      return
+    } catch (err) {
+      // Pengguna menutup menu share: tidak perlu apa-apa.
+      if ((err as DOMException).name === 'AbortError') return
+    }
+  }
+
+  // Browser tanpa menu share (kebanyakan desktop): salin link saja.
+  await copyLink()
+}
+
 /* Kunci scroll halaman + preload foto sebelah + fokus ke tombol tutup */
 watch(selectedImage, (img) => {
   document.body.style.overflow = img ? 'hidden' : ''
@@ -311,6 +367,14 @@ watch(selectedIndex, (i) => {
 onMounted(() => {
   updateCols()
   onScroll()
+
+  // Link yang dibagikan (?photo=ID) langsung membuka foto tersebut.
+  const pid = Number(route.query.photo)
+  if (pid) {
+    const idx = filteredGallery.value.findIndex((p) => p.id === pid)
+    if (idx >= 0) selectedIndex.value = idx
+  }
+
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('resize', updateCols, { passive: true })
   window.addEventListener('scroll', onScroll, { passive: true })
@@ -320,6 +384,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('resize', updateCols)
   window.removeEventListener('scroll', onScroll)
+  clearTimeout(toastTimer)
   document.body.style.overflow = ''
 })
 </script>
@@ -486,21 +551,19 @@ onBeforeUnmount(() => {
               :style="item.focus ? { objectPosition: item.focus } : undefined"
             />
 
-            <!-- Caption: selalu tampil ringkas di mobile, muncul saat hover di desktop -->
+            <!-- Logo watermark (tanpa teks) -->
             <div
-              class="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/30 to-transparent px-2.5 pb-2.5 pt-10 transition-opacity duration-300 sm:px-5 sm:pb-5 sm:pt-16 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
+              class="pointer-events-none absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-black/50 to-transparent px-2.5 pb-2.5 pt-10 sm:px-4 sm:pb-4 sm:pt-14"
             >
-              <span
-                class="truncate font-['Oswald'] text-[9px] uppercase tracking-[0.15em] text-gray-300 sm:text-xs sm:tracking-[0.2em]"
-              >
-                {{ item.location }}
-              </span>
-
-              <h3
-                class="mt-0.5 line-clamp-2 font-['Oswald'] text-[13px] font-bold uppercase italic leading-tight tracking-wide text-white sm:mt-1.5 sm:text-xl"
-              >
-                {{ item.title }}
-              </h3>
+              <img
+                :src="LOGO_URL"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                class="w-14 select-none opacity-90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)] sm:w-24 md:w-28"
+              />
             </div>
           </button>
         </div>
@@ -604,17 +667,8 @@ onBeforeUnmount(() => {
       >
         <!-- Top bar -->
         <div
-          class="flex items-center justify-between px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))] md:px-8 md:pt-6"
+          class="flex items-center justify-end px-4 pb-2 pt-[max(1rem,env(safe-area-inset-top))] md:px-8 md:pt-6"
         >
-          <span
-            class="font-['Oswald'] text-xs uppercase tracking-[0.3em] text-gray-400"
-          >
-            <template v-if="selectedIndex !== null">
-              {{ String(selectedIndex + 1).padStart(2, '0') }} /
-              {{ String(filteredGallery.length).padStart(2, '0') }}
-            </template>
-          </span>
-
           <button
             ref="closeBtn"
             type="button"
@@ -687,28 +741,63 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <!-- Caption -->
+        <!-- Aksi foto -->
         <div
-          class="px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 text-center md:pb-8"
+          class="relative flex flex-col items-center gap-4 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 md:pb-8"
         >
-          <span
-            class="font-['Oswald'] text-xs uppercase tracking-[0.3em] text-gray-400"
+          <!-- Toast -->
+          <div
+            class="pointer-events-none absolute inset-x-0 -top-10 flex justify-center"
+            aria-live="polite"
           >
-            {{ selectedImage.location }}
-          </span>
+            <Transition name="float">
+              <p
+                v-if="toast"
+                class="rounded-full bg-white px-4 py-2 font-['Oswald'] text-xs uppercase tracking-[0.15em] text-black shadow-lg"
+              >
+                {{ toast }}
+              </p>
+            </Transition>
+          </div>
 
-          <h3
-            class="mt-1.5 font-['Oswald'] text-2xl font-extrabold uppercase italic tracking-tight text-white md:text-3xl"
-          >
-            {{ selectedImage.title }}
-          </h3>
+          <!-- Logo + credit -->
+          <div class="flex flex-col items-center gap-2">
+            <img
+              :src="LOGO_URL"
+              alt="MyHome Photosports"
+              draggable="false"
+              class="w-28 select-none md:w-32"
+            />
+            <p
+              class="font-['Oswald'] text-[11px] uppercase tracking-[0.25em] text-gray-400 md:text-xs"
+            >
+              Photo by MyHome Photosports
+            </p>
+          </div>
 
-          <p
-            v-if="selectedImage.description"
-            class="mx-auto mt-1.5 line-clamp-2 max-w-2xl font-['Oswald'] text-sm text-gray-400"
+          <div class="flex items-center justify-center gap-2 md:gap-3">
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 rounded-full border border-white/30 px-3.5 py-2.5 font-['Oswald'] text-xs uppercase tracking-[0.15em] text-white transition-all duration-300 hover:bg-white hover:text-black active:scale-95 md:px-5"
+            @click="sharePhoto"
           >
-            {{ selectedImage.description }}
-          </p>
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13" />
+            </svg>
+            Bagikan
+          </button>
+
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 rounded-full border border-white/30 px-3.5 py-2.5 font-['Oswald'] text-xs uppercase tracking-[0.15em] text-white transition-all duration-300 hover:bg-white hover:text-black active:scale-95 md:px-5"
+            @click="copyLink"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 13a5 5 0 007.07 0l3-3a5 5 0 00-7.07-7.07l-1.5 1.5M14 11a5 5 0 00-7.07 0l-3 3a5 5 0 007.07 7.07l1.5-1.5" />
+            </svg>
+            Salin link
+          </button>
+        </div>
         </div>
       </div>
     </Transition>
