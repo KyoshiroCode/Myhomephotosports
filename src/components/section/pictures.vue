@@ -39,6 +39,9 @@ type Category =
 type PhotoItem = (typeof galleryItems)[number] & {
   width?: number
   height?: number
+  /* Opsional: titik fokus crop, mis. 'center 30%' atau '20% center'.
+     Berguna kalau subjek foto 16:9 nggak persis di tengah. */
+  focus?: string
 }
 
 const photos = galleryItems as PhotoItem[]
@@ -111,8 +114,36 @@ const FALLBACK_RATIO = 0.8
 
 const clamp = (n: number): number => Math.min(MAX_RATIO, Math.max(MIN_RATIO, n))
 
+/* Variasi ala Pinterest.
+   Foto yang sudah portrait / kotak tetap memakai rasio aslinya.
+   Foto landscape (16:9, 3:2, dst) diberi bentuk kartu yang berselang-seling
+   (tinggi, kotak, lebar) dan di-crop dengan object-cover. Foto aslinya tetap
+   utuh dan ditampilkan penuh di lightbox.
+   Ubah angka di VARIANTS untuk mengatur "irama" galeri:
+   makin kecil = makin tinggi, 1 = kotak, 1.78 = 16:9 penuh. */
+const LANDSCAPE_MIN = 1.45
+const VARIANTS = [0.8, 1.78, 1, 0.72, 1.33, 0.9, 1.78, 0.75, 1.15, 0.85, 1]
+
+const cardRatios = computed<Record<number, number>>(() => {
+  const map: Record<number, number> = {}
+  let n = 0
+
+  filteredGallery.value.forEach((item) => {
+    const natural = clamp(ratios.value[item.id] ?? FALLBACK_RATIO)
+
+    if (natural >= LANDSCAPE_MIN) {
+      map[item.id] = VARIANTS[n % VARIANTS.length]!
+      n++
+    } else {
+      map[item.id] = natural
+    }
+  })
+
+  return map
+})
+
 const displayRatio = (item: PhotoItem): number =>
-  clamp(ratios.value[item.id] ?? FALLBACK_RATIO)
+  cardRatios.value[item.id] ?? FALLBACK_RATIO
 
 const measure = (item: PhotoItem): Promise<void> =>
   new Promise((resolve) => {
@@ -452,6 +483,7 @@ onBeforeUnmount(() => {
               loading="lazy"
               decoding="async"
               class="photo-image h-full w-full object-cover"
+              :style="item.focus ? { objectPosition: item.focus } : undefined"
             />
 
             <!-- Caption: selalu tampil ringkas di mobile, muncul saat hover di desktop -->
