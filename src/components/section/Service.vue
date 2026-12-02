@@ -29,7 +29,7 @@ const services: ServiceItem[] = [
     description:
       'Mengabadikan setiap aksi dan momen terbaik di lapangan minisoccer.',
     image:
-      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/minisoccer/1MAIN%20DISPLAY.jpg?updatedAt=1795872999227',
+      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/minisoccer/SCRL_0144.jpg?updatedAt=1795872996995',
     size: '',
   },
   {
