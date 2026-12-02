@@ -77,7 +77,7 @@ const galleryItems: GalleryItem[] = [
   // MINISOCCER
   {
     id: 6,
-    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/minisoccer/SCRL_0145.jpg?updatedAt=1795872994423',
+    image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/minisoccer/0MAIN%20DISPLAY%201.jpg?updatedAt=1795872995052',
     alt: 'Pertandingan minisoccer',
     title: 'Minisoccer',
     description: 'Aksi cepat dan dinamis di lapangan minisoccer',
@@ -103,9 +103,9 @@ const galleryItems: GalleryItem[] = [
     id: 8,
     image: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/kompetisi_lokal/0%20MAIN%20DISPLAY.jpg?updatedAt=1795873598029',
     alt: 'Kompetisi sepak bola lokal',
-    title: 'Kompetisi Lokal',
+    title: 'Kompetisi Kelompok Umur',
     description: 'Dokumentasi turnamen dan kompetisi lokal',
-    category: 'Kompetisi Lokal',
+    category: 'Kompetisi Kelompok Umur',
     delay: '0.9s',
     logo: '',
   },

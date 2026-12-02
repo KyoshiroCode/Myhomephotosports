@@ -4,7 +4,7 @@ export type Category =
   | 'LIGA 2'
   | 'LIGA 3'
   | 'LIGA 4'
-  | 'Kompetisi Lokal'
+  | 'Kompetisi Kelompok Umur'
   | 'Minisoccer'
   | 'Futsal'
   | 'Padel'

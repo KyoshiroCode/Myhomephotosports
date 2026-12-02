@@ -29,7 +29,7 @@ const services: ServiceItem[] = [
     description:
       'Mengabadikan setiap aksi dan momen terbaik di lapangan minisoccer.',
     image:
-      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/minisoccer/0MAIN%20DISPLAY%201.jpg?updatedAt=1795872995052',
+      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/minisoccer/1MAIN%20DISPLAY.jpg?updatedAt=1795872999227',
     size: '',
   },
   {
@@ -65,7 +65,7 @@ const services: ServiceItem[] = [
     description:
       'Layanan dokumentasi untuk berbagai kegiatan, kompetisi, dan penyelenggaraan event olahraga.',
     image:
-      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/event/Pushbike%20Pandhalungan%2022%20November%202026%20by%20MYHOMEphotosports%20(2004%20of%202012).jpg?updatedAt=1795874065060',
+      'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/event/Hevea%20Walk%20Banjarsari%2015%20Agustus%2026%20MyHomePhotoSports%20(533%20of%201292).jpg',
     size: 'md:col-span-2 lg:col-span-4',
     featured: true,
   },
