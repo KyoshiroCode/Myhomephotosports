@@ -38,7 +38,7 @@ export function useSEO({
   // Standard meta
   setMeta('description', description)
   setMeta('robots', 'index, follow')
-  setMeta('author', 'Myhome Photosports')
+  setMeta('author', 'MyHome Photosports')
 
   // Canonical
   let canonical = document.querySelector('link[rel="canonical"]')
@@ -55,7 +55,7 @@ export function useSEO({
   setOg('og:title', title)
   setOg('og:description', description)
   setOg('og:image', image)
-  setOg('og:site_name', 'Myhome Photosports')
+  setOg('og:site_name', 'MyHome Photosports')
   setOg('og:locale', 'id_ID')
 
   // Twitter Cards

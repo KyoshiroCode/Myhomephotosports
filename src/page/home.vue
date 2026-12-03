@@ -2,7 +2,7 @@
 import { useSEO } from "@/composables/useSEO";
 
 useSEO({
-  title: "Myhome Photosports - Fotografi & Videografi Olahraga Profesional",
+  title: "MyHome Photosports - Fotografi & Videografi Olahraga Profesional",
   description: "Jasa fotografi dan videografi profesional untuk acara olahraga, liga, dan event sport di Indonesia. Hasilkan momen terbaik dengan kualitas tinggi.",
   url: "https://myhomephotosports.com/",
 });
