@@ -25,7 +25,7 @@ const connections: Connection[] = [
 
   // Camera Brands
   { id: 8, name: 'Nikon', category: 'Camera Brand', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/Last4.png?updatedAt=1795690257231' },
-  { id: 9, name: 'Canon', category: 'Camera Brand', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Canon_wordmark.svg' },
+  { id: 9, name: 'Canon', category: 'Camera Brand', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/Last2.png?updatedAt=1795690248261' },
   { id: 10, name: 'Sony', category: 'Camera Brand', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/Last3.png?updatedAt=1795690252478' },
   { id: 11, name: 'Sigma', category: 'Camera Brand', logo: 'https://ik.imagekit.io/iqiparffsc/MyhomeAssets/LOGO/Last1.png?updatedAt=1795690244042' },
 
