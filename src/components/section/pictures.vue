@@ -33,7 +33,7 @@ type Category =
   | 'LIGA 2'
   | 'LIGA 3'
   | 'LIGA 4'
-  | 'Kompetisi Lokal'
+  | 'Kompetisi Kelompok Umur'
   | 'Minisoccer'
   | 'Futsal'
   | 'Padel'
@@ -59,7 +59,7 @@ const categories: { label: string; value: Category }[] = [
   { label: 'Liga 2', value: 'LIGA 2' },
   { label: 'Liga 3', value: 'LIGA 3' },
   { label: 'Liga 4', value: 'LIGA 4' },
-  { label: 'Kompetisi Lokal', value: 'Kompetisi Lokal' },
+  { label: 'Kompetisi Lokal', value: 'Kompetisi Kelompok Umur' },
   { label: 'Minisoccer', value: 'Minisoccer' },
   { label: 'Futsal', value: 'Futsal' },
   { label: 'Padel', value: 'Padel' },
